@@ -9,6 +9,8 @@
   var html = document.documentElement;
   var AGENT = 'Zach';                 // first name, as the design uses it
   var BROKERAGE = 'Equity Union';     // shown when the agent has no listings of their own
+  var PHONE = '818.380.5208';         // the agent's number, shown in place of the one on their BoldTrail profile
+  var OLD_PHONES = ['7608237388'];    // BoldTrail profile numbers to replace on BoldTrail's own pages
   var AREAS = ['Westlake Village', 'Calabasas', 'Woodland Hills', 'Tarzana', 'Encino', 'Sherman Oaks'];
   var REGION = 'San Fernando Valley';
   var AREA_KEYS = AREAS.map(function (a) { return 'city:' + a; });
@@ -37,7 +39,10 @@
 
   var path = decodeURIComponent(location.pathname).replace(/\/+$/, '').toLowerCase() || '/';
   // BoldTrail serves custom pages at /resources/<slug> (200); a bare /<slug> is its 404 page, so send it on
-  if (PAGES[path] && path !== '/' && !/^\/resources\//.test(path)) { location.replace('/resources' + path + location.search + location.hash); return; }
+  var COMMUNITY_SLUGS = { 'westlake-village': 1, calabasas: 1, 'woodland-hills': 1, tarzana: 1, encino: 1, 'sherman-oaks': 1 };
+  var oldGuide = path.match(/^\/communities\/([a-z-]+)$/);
+  if (oldGuide && COMMUNITY_SLUGS[oldGuide[1]]) { location.replace('/resources/' + oldGuide[1] + location.hash); return; }
+  if ((PAGES[path] || COMMUNITY_SLUGS[path.slice(1)]) && path !== '/' && !/^\/resources\//.test(path)) { location.replace('/resources' + path + location.search + location.hash); return; }
   path = path.replace(/^\/resources(?=\/)/, '');
   var bodyId = document.body ? document.body.id : '';
   if (path === '/index.php' && bodyId === 'home-bodycontent' && !location.search) path = '/';
@@ -160,8 +165,8 @@
   /* ------------------------------------------------------------ main */
   function resolvePage() {
     if (PAGES[path]) return { key: PAGES[path] };
-    var m = path.match(/^\/communities\/([a-z-]+)$/);
-    if (m && COMMUNITIES[m[1]]) return { key: 'communities__' + m[1], community: titleCase(m[1]) };
+    var slug = path.slice(1);
+    if (COMMUNITIES[slug]) return { key: 'communities__' + slug, community: titleCase(slug) };
     return null;
   }
 
@@ -256,8 +261,24 @@
       '<input class="zpx-find__i" type="search" name="area_keyword" placeholder="' + esc(ph || 'Address, city, ZIP or MLS#') + '" autocomplete="off" required></label>' +
       '<button class="zpx-find__b" type="submit">Search</button></form>';
   }
+  function fixPhones() {
+    var digits = function (x) { return String(x || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); };
+    var tel = 'tel:+1' + digits(PHONE);
+    $$('a[href^="tel:"]').forEach(function (a) {
+      if (OLD_PHONES.indexOf(digits(a.getAttribute('href'))) < 0) return;
+      a.setAttribute('href', tel);
+      if (OLD_PHONES.indexOf(digits(a.textContent)) > -1) a.textContent = PHONE;
+    });
+    var re = /\(?\d{3}\)?[-. ]?\d{3}[-. ]\d{4}/g;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n; while ((n = walker.nextNode())) {
+      if (!/\d{3}[-. ]\d{4}/.test(n.nodeValue)) continue;
+      n.nodeValue = n.nodeValue.replace(re, function (m) { return OLD_PHONES.indexOf(digits(m)) > -1 ? PHONE : m; });
+    }
+  }
   function enhanceBT(head) {
     var b = document.body;
+    try { fixPhones(); setTimeout(fixPhones, 2500); } catch (e) {}
     if ($('#listing-grid-rows') && !$('#listings-map')) { b.classList.add('zp-results'); enhanceResults(); }
     else if ($('#listings-map')) { b.classList.add('zp-mapsearch'); enhanceMap(); }
     else if ($('.main-wrapper.details-page')) { b.classList.add('zp-detail'); enhanceDetail(); }
@@ -340,7 +361,7 @@
         (img ? '<img src="' + esc(img.getAttribute('data-src')) + '" alt="' + esc(name ? name.textContent.trim() : '') + '" loading="lazy">' : '') +
         '</div><div class="zpd-agent__txt"><p class="lab">Your agent</p><p class="zpd-agent__n">' + esc(name ? name.textContent.trim() : '') + '</p>' +
         (role ? '<p class="zpd-agent__r">' + esc(role.textContent.trim()) + '</p>' : '') +
-        (tel ? '<p class="zpd-agent__c"><a href="' + esc(tel.getAttribute('href')) + '">' + esc(tel.textContent.trim()) + '</a></p>' : '') +
+        '<p class="zpd-agent__c"><a href="tel:+1' + PHONE.replace(/\D/g, '') + '">' + esc(PHONE) + '</a></p>' +
         '<p class="zpd-agent__go"><button type="button" class="bt zpd-ask">Ask a question</button>' + (prof ? '<a class="lnk" href="' + esc(prof.getAttribute('href')) + '">Agent profile</a>' : '') + '</p></div></div>');
       var ask = $('.zpd-ask', agent);
       ask.addEventListener('click', function () { var q = $('a.ask-question'); if (q) q.click(); });
