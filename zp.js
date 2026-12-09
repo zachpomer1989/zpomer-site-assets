@@ -392,9 +392,16 @@
         vh.remove(); val.remove();
       }
     }
-    // Similar properties: the design's listing cards, three across
-    var simWrap = $('.details-page .listings.container');
-    if (simWrap) {
+    // the photo carousel measured itself before the page widened: have it measure again
+    var refreshOwl = function () { try { if (window.jQuery) window.jQuery('.gallery.owl-carousel, #owl-thumbs').trigger('refresh.owl.carousel'); } catch (e) {} };
+    window.addEventListener('load', function () { refreshOwl(); setTimeout(refreshOwl, 600); });
+    setTimeout(refreshOwl, 1500); setTimeout(refreshOwl, 4000);
+    // Similar properties (BoldTrail loads them after the page): the design's listing cards, three across
+    var simTries = 0;
+    (function similar() {
+      var simWrap = $('.details-page .listings.container');
+      if (!simWrap) return;
+      if (!$('.listing-box', simWrap)) { if (++simTries < 30) setTimeout(similar, 500); return; }
       var parsed = parseResults('<div>' + simWrap.innerHTML + '</div>');
       if (parsed.list.length) {
         var sim = zpBlock('zpd-similar', '<div class="tone-light zpd-similar__in"><div class="wrap"><p class="lab">Available properties</p>' +
@@ -403,7 +410,7 @@
         simWrap.parentNode.insertBefore(sim, simWrap);
         simWrap.style.display = 'none';
       }
-    }
+    })();
     setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
     setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 800);
   }
