@@ -227,6 +227,7 @@
         head.classList.add('zp-fixed');
         var fit = function () { var m = document.getElementById('listings-map'); if (m) m.style.top = head.offsetHeight + 'px'; };
         fit(); setTimeout(fit, 1500); window.addEventListener('resize', fit);
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300);
       } else {
         var foot = makeRoot('zp-foot-only');
         foot.id = 'zp-root-foot';
