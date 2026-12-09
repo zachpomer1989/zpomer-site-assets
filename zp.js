@@ -340,17 +340,16 @@
   var pageCache = {};
   function search(qs) {
     var u = '/index.php?advanced=1&rtype=grid' + (qs ? '&' + qs : '');
-    if (!pageCache[u]) pageCache[u] = get(u).then(parseResults).catch(function (e) { console.warn('[zp] search', e); return { count: 0, list: [] }; });
+    if (!pageCache[u]) pageCache[u] = get(u).then(parseResults).catch(function (e) { console.warn('[zp] search', e); return { count: 0, list: [], raw: [] }; });
     return pageCache[u];
   }
   function parseResults(text) {
-    var d = new DOMParser().parseFromString(text, 'text/html'), out = [], seen = {};
+    var d = new DOMParser().parseFromString(text, 'text/html'), out = [], raw = [], seen = {};
     var m = (d.body.textContent || '').replace(/\s+/g, ' ').match(/(\d[\d,]*)\s+results?\b/i);
     $$('.listing-box', d).forEach(function (b) {
       var a = $('a[href*="/property/"]', b);
       if (!a) return;
       var href = a.getAttribute('href');
-      if (seen[href]) return; seen[href] = 1;
       var im = $('.listing-box-image', b);
       var img = im ? (im.getAttribute('data-src') || ((im.getAttribute('style') || '').match(/url\(['"]?([^'")]+)/) || [])[1] || '') : '';
       var mob = $('.mobile-listing-address', b), street = '', city = '';
@@ -368,11 +367,14 @@
       });
       var price = (($('.listing-box-title h3', b) || {}).textContent || '').replace(/\s+/g, '').trim();
       var key = (street + '|' + price).toLowerCase();
-      if (street && seen[key]) return; seen[key] = 1;
+      var item = { href: href, img: img, price: price, street: street, city: city.replace(/,\s*CA.*$/, ''), type: spec.type, sqft: spec.size, beds: spec.beds, baths: spec.baths };
+      raw.push(item);
+      if (seen[href] || (street && seen[key])) return; seen[href] = seen[key] = 1;
       var label = $('.listing-box-image-label', b);
-      out.push({ href: href, img: img, price: price, street: street, city: city.replace(/,\s*CA.*$/, ''), type: spec.type, sqft: spec.size, beds: spec.beds, baths: spec.baths, label: label ? label.textContent.replace(/\s+/g, ' ').trim() : '' });
+      item.label = label ? label.textContent.replace(/\s+/g, ' ').trim() : '';
+      out.push(item);
     });
-    return { count: m ? parseInt(m[1].replace(/,/g, ''), 10) : out.length, list: out };
+    return { count: m ? parseInt(m[1].replace(/,/g, ''), 10) : raw.length, list: out, raw: raw };
   }
   function money(s) {
     var m = String(s || '').replace(/,/g, '').match(/\$?\s*([\d.]+)\s*([KkMm]?)/);
@@ -391,7 +393,7 @@
     if (!count) return Promise.resolve(NaN);
     var mid = Math.floor((count - 1) / 2), page = Math.floor(mid / per) + 1, idx = mid % per;
     return search(base + '&sortby=' + encodeURIComponent(field + ' ASC') + (page > 1 ? '&page=' + page : '')).then(function (r) {
-      var l = r.list[Math.min(idx, r.list.length - 1)];
+      var l = r.raw[Math.min(idx, r.raw.length - 1)];
       if (!l) return NaN;
       return field === 'listings.price' ? money(l.price) : field === 'listings.footage' ? num(l.sqft) : num(l.beds);
     });
@@ -399,12 +401,12 @@
   function figures(keys) {
     var base = areaQS(keys);
     return search(base + '&sortby=' + encodeURIComponent('listings.price DESC')).then(function (top) {
-      var per = Math.max(top.list.length, 1);
+      var per = Math.max(top.raw.length, 1);
       return Promise.all([
         median(base, 'listings.price', top.count, per), median(base, 'listings.footage', top.count, per),
-        top.count ? search(base + '&sortby=' + encodeURIComponent('listings.price ASC')) : { list: [] }
+        top.count ? search(base + '&sortby=' + encodeURIComponent('listings.price ASC')) : { list: [], raw: [] }
       ]).then(function (r) {
-        var lo = r[2].list[0] ? money(r[2].list[0].price) : NaN, hi = top.list[0] ? money(top.list[0].price) : NaN;
+        var lo = r[2].raw && r[2].raw[0] ? money(r[2].raw[0].price) : NaN, hi = top.list[0] ? money(top.list[0].price) : NaN;
         return { count: top.count, list: top.list, price: r[0], size: r[1], lo: lo, hi: hi, base: base, per: per };
       });
     });
