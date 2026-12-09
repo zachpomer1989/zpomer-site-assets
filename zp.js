@@ -535,7 +535,7 @@
           return '<li class="oh__it"><a class="oh__a" href="' + esc(l.href) + '"><span class="oh__img">' + (l.img ? '<img src="' + esc(l.img) + '" alt="' + esc(l.street + ', ' + l.city) + '" width="720" height="480" loading="lazy" decoding="async">' : '') + '</span>' +
             '<span class="oh__when"><b>' + esc(l.label || 'Open house') + '</b><span>Times on the listing</span></span><span class="oh__what"><span class="oh__addr">' + esc(l.street) + '</span><span class="oh__city">' + esc(facts) + '</span></span>' +
             '<span class="oh__price">' + esc(l.price) + '</span></a></li>';
-        }).join('') + '</ul></div>';
+        }).join('') + '</ul></div>' + (r.count > r.list.length ? '<p class="oh__more"><a class="lnk" href="' + esc(SEARCH + '&options[]=openhouses') + '">All ' + r.count + ' open houses</a></p>' : '');
     });
   }
 
