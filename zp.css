@@ -137,7 +137,6 @@ body.zp-detail .call-to-action-small{display:none!important}
 .zp-root .zpd-cmp__in{padding:clamp(28px,3vw,44px) 0;background:transparent}
 .zp-root .zpd-cmp__t{margin:0;font:300 clamp(30px,3vw,46px)/1.05 var(--f-heading);letter-spacing:-.02em;color:var(--ink)}
 .zp-root .zpd-cmp .zpx-kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:28px}
-body.zp-detail .details-page .listings.container{display:none!important}
 .zp-root .zpd-similar__in{padding:clamp(56px,7vw,110px) 0}
 .zp-root .zpd-similar__grid{list-style:none;margin:36px 0 0;padding:0;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(28px,3vw,48px) clamp(18px,2vw,32px)}
 @media (max-width:900px){.zp-root .zpd-similar__grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}

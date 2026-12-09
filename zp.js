@@ -551,7 +551,9 @@
       });
       var price = (($('.listing-box-title h3', b) || {}).textContent || '').replace(/\s+/g, '').trim();
       var key = (street + '|' + price).toLowerCase();
-      var item = { href: href, img: img, price: price, street: street, city: city.replace(/,\s*CA.*$/, ''), type: spec.type, sqft: spec.size, beds: spec.beds, baths: spec.baths };
+      var thumb = img;
+      img = img.replace('/thumbnails/', '/');   // BoldTrail's cards use 255px thumbnails; the full photo sits beside them
+      var item = { href: href, img: img, thumb: thumb, price: price, street: street, city: city.replace(/,\s*CA.*$/, ''), type: spec.type, sqft: spec.size, beds: spec.beds, baths: spec.baths };
       raw.push(item);
       if (seen[href] || (street && seen[key])) return; seen[href] = seen[key] = 1;
       var label = $('.listing-box-image-label', b);
@@ -604,7 +606,7 @@
   function card(l, cls) {
     var facts = [l.beds ? l.beds + ' bd' : '', l.baths ? l.baths + ' ba' : '', l.sqft ? l.sqft + ' sq ft' : ''].filter(Boolean).join(' · ');
     return '<li class="lc' + (cls ? ' ' + cls : '') + '"><a class="lc__a" href="' + esc(l.href) + '"><span class="lc__img">' +
-      (l.img ? '<img src="' + esc(l.img) + '" alt="' + esc(l.street + ', ' + l.city) + '" width="720" height="480" loading="lazy" decoding="async">' : '') +
+      (l.img ? '<img src="' + esc(l.img) + '" alt="' + esc(l.street + ', ' + l.city) + '" width="720" height="480" loading="lazy" decoding="async"' + (l.thumb && l.thumb !== l.img ? ' data-fallback="' + esc(l.thumb) + '" onerror="this.onerror=null;this.src=this.dataset.fallback"' : '') + '>' : '') +
       '<span class="lc__view" aria-hidden="true">View residence</span></span><span class="lc__body"><span class="lc__top"><span class="lc__city">' + esc(l.city) +
       '</span><span class="lc__type">' + esc(l.type) + '</span></span><span class="lc__addr">' + esc(l.street) + '</span><span class="lc__row"><span class="lc__facts">' +
       esc(facts) + '</span><span class="lc__price">' + esc(l.price) + '</span></span></span></a></li>';
