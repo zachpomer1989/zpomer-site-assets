@@ -30,3 +30,8 @@ body.zp-page #footer a,body.zp-chrome #footer a{color:#cfc9bf!important}
 body.zp-page #footer h1,body.zp-page #footer h2,body.zp-page #footer h3,body.zp-page #footer h4,body.zp-chrome #footer h3,body.zp-chrome #footer h4{font-family:"garamond-premier-pro-display","EB Garamond",Georgia,serif!important;color:#e9e3d8!important;font-weight:400!important}
 body.zp-page #footer img,body.zp-chrome #footer img{filter:grayscale(1) brightness(1.6);opacity:.8}
 .zp-root .oh__more{margin:40px 0 0;text-align:center}
+/* BoldTrail clips the page (overflow:hidden on body and .page-wrapper), which turns off position:sticky and makes
+   body the scroller, so window scroll events never fire. Clip sideways only, and let the window scroll. */
+body.zp-page,body.zp-chrome{overflow:visible!important;overflow-x:clip!important;height:auto!important}
+body.zp-page .page-wrapper,body.zp-chrome .page-wrapper{overflow:visible!important;overflow-x:clip!important}
+.zp-root .ox__img img{display:block;width:100%;height:100%;object-fit:cover}

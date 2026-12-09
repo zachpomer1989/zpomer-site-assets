@@ -7,11 +7,14 @@
   var me = document.currentScript || (function () { var s = document.querySelectorAll('script[src*="zp.js"]'); return s[s.length - 1]; })();
   var CDN = me.src.split('?')[0].replace(/\/[^\/]*$/, '');
   var html = document.documentElement;
+  var AGENT = 'Zach';                 // first name, as the design uses it
+  var BROKERAGE = 'Equity Union';     // shown when the agent has no listings of their own
   var AREAS = ['Westlake Village', 'Calabasas', 'Woodland Hills', 'Tarzana', 'Encino', 'Sherman Oaks'];
   var REGION = 'San Fernando Valley';
   var AREA_KEYS = AREAS.map(function (a) { return 'city:' + a; });
   function areaQS(keys) { return keys.map(function (k) { return 'areas[]=' + encodeURIComponent(k).replace(/%20/g, '+'); }).join('&'); }
-  var SEARCH = '/index.php?advanced=1&rtype=grid&' + areaQS(AREA_KEYS);
+  var SEARCH = '/index.php?advanced=1&rtype=map&' + areaQS(AREA_KEYS);
+  var GRID = SEARCH.replace('rtype=map', 'rtype=grid');
   var FAILSAFE = setTimeout(function () { html.classList.add('zp-failsafe'); }, 6000);
 
   /* ------------------------------------------------------------ routing */
@@ -29,10 +32,13 @@
   };
   var REDIRECTS = {
     '/properties': SEARCH, '/search': SEARCH, '/account': '/login.php', '/privacy-policy': '/privacy.php', '/terms': '/terms.php',
-    '/cookie-policy': '/privacy.php', '/about-us': '/about', '/contact-us': '/contact'
+    '/cookie-policy': '/privacy.php', '/about-us': '/resources/about', '/contact-us': '/resources/contact'
   };
 
   var path = decodeURIComponent(location.pathname).replace(/\/+$/, '').toLowerCase() || '/';
+  // BoldTrail serves custom pages at /resources/<slug> (200); a bare /<slug> is its 404 page, so send it on
+  if (PAGES[path] && path !== '/' && !/^\/resources\//.test(path)) { location.replace('/resources' + path + location.search + location.hash); return; }
+  path = path.replace(/^\/resources(?=\/)/, '');
   var bodyId = document.body ? document.body.id : '';
   if (path === '/index.php' && bodyId === 'home-bodycontent' && !location.search) path = '/';
   if (window.top !== window.self && /^\/(contact\.php)/.test(location.pathname)) { embedMode(); return; }
@@ -243,7 +249,7 @@
       else if (f.matches('form.mks')) {
         e.preventDefault(); e.stopImmediatePropagation();
         var a = (f.elements.area && f.elements.area.value || '').trim();
-        location.href = '/market-insights' + (a ? '?area=' + encodeURIComponent(a) : '');
+        location.href = '/resources/market-insights' + (a ? '?area=' + encodeURIComponent(a) : '');
       }
     }, true);
     window.addEventListener('message', function (e) {
@@ -254,7 +260,7 @@
   function searchURL(f) {
     var v = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
     var city = v('city'), type = v('type');
-    var u = '/index.php?advanced=1&rtype=grid&' + (city ? areaQS(['city:' + city]) : areaQS(AREA_KEYS));
+    var u = '/index.php?advanced=1&rtype=map&' + (city ? areaQS(['city:' + city]) : areaQS(AREA_KEYS));
     if (type === 'single-family') u += '&types[]=1';
     else if (type === 'condo-townhome') u += '&types[]=2&types[]=31';
     else if (type === 'multi-family') u += '&types[]=3';
@@ -437,7 +443,7 @@
             grid.innerHTML = f.list.slice(0, 5).map(function (l, i) { return card(l, 'fx__c fx__c--' + i); }).join('');
             var lnk = $('[data-zp-count-link]', fx);
             if (lnk && f.count) lnk.firstChild.textContent = 'All ' + f.count.toLocaleString('en-US') + ' residences';
-            if (lnk) lnk.setAttribute('href', SEARCH + '&sortby=' + encodeURIComponent('listings.price DESC'));
+            if (lnk) lnk.setAttribute('href', GRID + '&sortby=' + encodeURIComponent('listings.price DESC'));
             if (!f.list.length) fx.hidden = true;
         });
       }
@@ -453,6 +459,8 @@
       };
       if (km) setTimeout(go, 1200);
     }
+    var ox = $('[data-zp-offerings]', root);
+    if (ox) offerings(ox);
     var gd = $('[data-zp-community]', root);
     if (gd) community(gd, gd.getAttribute('data-zp-community'));
     var mr = $('[data-zp-report]', root);
@@ -461,6 +469,34 @@
     if (oh) openHouses(oh);
     var bars = $('[data-zp-bars]', root);
     if (bars) alertBars(bars);
+  }
+
+  /* Current offerings: the agent's own listings; when they have none, the brokerage's newest listings.
+     BoldTrail's "My Listings" (agentcodes from the agent profile) falls back to the brokerage's list when the agent has
+     nothing listed, so identical results mean "no listings of their own". */
+  function offerings(ox) {
+    var grid = $('.ox__grid', ox), label = $('[data-zp-offer-label]', ox);
+    var brokerage = search('showagency=1&sortby=' + encodeURIComponent('listings.listingdate DESC'));
+    var mine = get('/agents.php').then(function (t) {
+      var m = t.match(/index\.php\?(agentcodes=[^"'#&]+)/);
+      return m ? search(m[1] + '&sortby=' + encodeURIComponent('listings.listingdate DESC')) : { count: 0, list: [], raw: [] };
+    }).catch(function () { return { count: 0, list: [], raw: [] }; });
+    Promise.all([mine, brokerage]).then(function (r) {
+      var own = r[0], all = r[1];
+      var same = own.count === all.count && own.list.length && all.list.length && own.list[0].href === all.list[0].href;
+      var useOwn = own.list.length && !same;
+      var list = (useOwn ? own : all).list.slice(0, 3);
+      if (!list.length) { ox.hidden = true; return; }
+      if (label) label.lastChild.textContent = 'Represented by ' + (useOwn ? AGENT : BROKERAGE);
+      grid.className = 'ox__grid ox__grid--' + (list.length === 3 ? 3 : 1);
+      grid.innerHTML = list.map(function (l, i) {
+        var facts = [l.beds ? l.beds + ' bd' : '', l.baths ? l.baths + ' ba' : '', l.sqft ? l.sqft + ' sq ft' : ''].filter(Boolean).join(' · ');
+        return '<li class="ox__c' + (i === 0 ? ' ox__c--lead' : '') + '"><a class="ox__a" href="' + esc(l.href) + '"><span class="ox__img">' +
+          (l.img ? '<img src="' + esc(l.img) + '" alt="' + esc(l.street + ', ' + l.city) + '" loading="lazy" decoding="async">' : '') +
+          '<span class="ox__status">For sale</span></span><span class="ox__txt"><span class="ox__place">' + esc(l.city) + ', CA</span><span class="ox__t">' + esc(l.street) +
+          '</span><span class="ox__row"><span>' + esc(facts) + '</span><b>' + esc(l.price) + '</b></span></span></a></li>';
+      }).join('');
+    });
   }
 
   function community(gd, name) {
@@ -481,7 +517,7 @@
       if (src) src.textContent = f.count ? name + ': ' + f.count.toLocaleString('en-US') + ' home' + (f.count === 1 ? '' : 's') + ' for sale today, from the MLS. Price range ' + fmtMoney(f.lo) + ' to ' + fmtMoney(f.hi) + '.' : name + ': no homes are listed for sale on the MLS right now.';
       if (homes) {
         homes.innerHTML = f.list.slice(0, 6).map(function (l) { return card(l); }).join('');
-        if (!f.list.length) homes.insertAdjacentHTML('afterend', '<p class="gd__src">No homes are listed in ' + esc(name) + ' right now. <a href="/listing-alerts">Ask Zach for an alert</a> when one comes up.</p>');
+        if (!f.list.length) homes.insertAdjacentHTML('afterend', '<p class="gd__src">No homes are listed in ' + esc(name) + ' right now. <a href="/resources/listing-alerts">Ask Zach for an alert</a> when one comes up.</p>');
       }
       var l0 = f.list.filter(function (l) { return l.img; })[0];
       if (shot && l0) {
@@ -522,14 +558,14 @@
     });
     var note = $('[data-zp-note]', mr);
     if (note) {
-      var a = $('a', note); if (a) a.setAttribute('href', '/home-value');
+      var a = $('a', note); if (a) a.setAttribute('href', '/resources/home-value');
     }
   }
 
   function openHouses(box) {
     search(areaQS(AREA_KEYS) + '&options[]=openhouses').then(function (r) {
       if (!r.list.length) {
-        box.innerHTML = '<p class="oh__none">No open houses are scheduled in Zach’s communities right now. <a href="/listing-alerts">Ask Zach for an alert</a> and he will let you know when one is.</p>';
+        box.innerHTML = '<p class="oh__none">No open houses are scheduled in Zach’s communities right now. <a href="/resources/listing-alerts">Ask Zach for an alert</a> and he will let you know when one is.</p>';
         return;
       }
       box.innerHTML = '<div class="oh__day"><h2 class="oh__date"><span class="oh__dow">Upcoming</span><span class="oh__d">' + r.count + '</span><span class="oh__m">open house' + (r.count === 1 ? '' : 's') + '</span></h2><ul class="oh__list" role="list">' +
