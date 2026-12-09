@@ -357,7 +357,8 @@
     if (!box) return;
     var intro = zpBlock('zpl-intro', '<div class="wrap"><p class="lab">My account</p><h1 class="zpx-t">Your search, <em>saved</em></h1>' +
       '<p class="zpx-sub">Save homes and searches, and get new listings by email as soon as they come up.</p></div>');
-    box.parentNode.insertBefore(intro, box);
+    var login = $('#login');
+    login.parentNode.insertBefore(intro, login);
   }
 
   /* ------------------------------------------------------------ forms and search */
