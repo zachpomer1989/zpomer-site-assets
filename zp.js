@@ -367,6 +367,8 @@
         if (k === 'rooms') { var bb = tx.match(/([\d.]+)\s*Beds?/i), ba = tx.match(/([\d.]+)\s*Baths?/i); spec.beds = bb ? bb[1] : (sp[0] || ''); spec.baths = ba ? ba[1] : (sp[1] || ''); }
       });
       var price = (($('.listing-box-title h3', b) || {}).textContent || '').replace(/\s+/g, '').trim();
+      var key = (street + '|' + price).toLowerCase();
+      if (street && seen[key]) return; seen[key] = 1;
       var label = $('.listing-box-image-label', b);
       out.push({ href: href, img: img, price: price, street: street, city: city.replace(/,\s*CA.*$/, ''), type: spec.type, sqft: spec.size, beds: spec.beds, baths: spec.baths, label: label ? label.textContent.replace(/\s+/g, ' ').trim() : '' });
     });
