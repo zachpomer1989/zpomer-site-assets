@@ -128,7 +128,7 @@ body.zp-mapsearch #listings-map .fullwidth-wrapper,body.zp-mapsearch #listings-m
 body.zp-mapsearch #map{height:100%!important;margin-top:0!important}
 /* property photos: main 2:1, thumbnails 3:2 */
 body.zp-detail .listing-detail .gallery .roomvo-container{height:auto!important}
-body.zp-detail .listing-detail .gallery .gallery-item{height:auto!important;aspect-ratio:2/1}
+body.zp-detail .listing-detail .gallery .gallery-item{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:2/1}
 body.zp-detail #owl-thumbs .item,body.zp-detail #owl-thumbs .item a{display:block;height:auto!important;aspect-ratio:3/2;overflow:hidden}
 body.zp-detail #owl-thumbs .item img{display:block;width:100%!important;height:100%!important;object-fit:cover}
 body.zp-detail .call-to-action-small{display:none!important}
