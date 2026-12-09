@@ -430,17 +430,20 @@
     var fx = $('[data-zp-collection]', root);
     var km = $('[data-zp-market]', root);
     if (fx || km) {
-      var go = function () {
-        if (go.ran) return; go.ran = true;
-        figures(AREA_KEYS).then(function (f) {
-          if (fx) {
+      if (fx) {
+        // the collection: the most expensive homes for sale across Zach's communities, fetched straight away
+        search(areaQS(AREA_KEYS) + '&sortby=' + encodeURIComponent('listings.price DESC')).then(function (f) {
             var grid = $('.fx__grid', fx);
             grid.innerHTML = f.list.slice(0, 5).map(function (l, i) { return card(l, 'fx__c fx__c--' + i); }).join('');
             var lnk = $('[data-zp-count-link]', fx);
             if (lnk && f.count) lnk.firstChild.textContent = 'All ' + f.count.toLocaleString('en-US') + ' residences';
             if (lnk) lnk.setAttribute('href', SEARCH + '&sortby=' + encodeURIComponent('listings.price DESC'));
             if (!f.list.length) fx.hidden = true;
-          }
+        });
+      }
+      var go = function () {
+        if (go.ran) return; go.ran = true;
+        figures(AREA_KEYS).then(function (f) {
           if (km) {
             setKPI($('[data-zp-kpi="price"]', km), fmtMoney(f.price));
             setKPI($('[data-zp-kpi="size"]', km), isFinite(f.size) ? Math.round(f.size).toLocaleString('en-US') : '—');
@@ -448,7 +451,7 @@
           }
         });
       };
-      onView([fx, km].filter(Boolean), go);
+      if (km) setTimeout(go, 1200);
     }
     var gd = $('[data-zp-community]', root);
     if (gd) community(gd, gd.getAttribute('data-zp-community'));
