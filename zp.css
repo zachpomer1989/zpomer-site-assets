@@ -57,7 +57,7 @@ body.zp-page .page-wrapper,body.zp-chrome .page-wrapper{overflow:visible!importa
 .zp-root .zpx-btn:hover{background:var(--cream,#fbf6ef);color:var(--gm,#22272e)}
 .zp-root .zpx-btn .fa{font-size:13px;color:inherit!important}
 /* filter tiles + area figures */
-.zp-root.zpx-area{padding:clamp(40px,5vw,72px) 0 clamp(24px,3vw,40px)}
+.zp-root.zpx-area .zpx-area__in{padding:clamp(40px,5vw,72px) 0 clamp(36px,4vw,56px)}
 .zp-root .zpx-links{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .zp-root .zpx-link{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:118px;padding:18px 18px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:inherit;text-decoration:none;transition:background .4s}
 .zp-root .zpx-link:hover{background:var(--surface)}
@@ -121,3 +121,4 @@ body.zp-login #login label{font-size:10.5px!important;letter-spacing:.22em!impor
 body.zp-login #login input[type=text],body.zp-login #login input[type=email],body.zp-login #login input[type=tel],body.zp-login #login input[type=password]{height:52px!important;border:0!important;border-bottom:1px solid rgba(34,39,46,.35)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:18px!important;color:#22272e!important}
 body.zp-login #login .btn{border-radius:0!important;min-height:52px;padding:0 30px!important;font-size:11px!important;letter-spacing:.26em!important;text-transform:uppercase;box-shadow:none!important}
 body.zp-login #login .btn-primary,body.zp-login #login button[type=submit]{background:#22272e!important;border-color:#22272e!important;color:#fbf6ef!important}
+body.zp-detail .listing-detail .gallery .gallery-item{height:min(72vh,780px)!important;background-size:cover!important;background-position:center!important}

@@ -284,9 +284,9 @@
     if (side) {
       var hs = $$('h5', side);
       var links = $$('.nav-pills a.nav-link', side);
-      var area = zpBlock('zpx-area tone-light', '<div class="wrap">' +
+      var area = zpBlock('zpx-area', '<div class="tone-light zpx-area__in"><div class="wrap">' +
         (links.length ? '<p class="lab">' + esc(hs[0] ? hs[0].textContent.trim() : 'All listings') + '</p><nav class="zpx-links" aria-label="Listing filters"></nav>' : '') +
-        '<dl class="zpx-kpis"></dl></div>');
+        '<dl class="zpx-kpis"></dl></div></div>');
       var nav = $('.zpx-links', area);
       links.forEach(function (a) {
         var t = a.textContent.replace(/\s+/g, ' ').trim(), m = t.match(/^(.*?):\s*([\d,]+)$/);
@@ -303,10 +303,17 @@
         dl.insertAdjacentHTML('beforeend', '<div><dt>' + esc(m[2]) + ' · average ' + esc(lab.toLowerCase()) + '</dt><dd>' + esc(m[3]) + '</dd><dd class="zpx-cmp">County ' + esc(m[4]) + '</dd></div>');
       });
       if (!dl.children.length) dl.remove();
-      var listings = $('.inner-main-content');
-      listings.parentNode.insertBefore(area, listings);
+      var bar = $('#search-actions') || $('.inner-main-content');
+      bar.parentNode.insertBefore(area, bar);
       side.remove();
     }
+    // the same home often arrives from more than one MLS; show it once
+    var seen = {};
+    $$('#listing-grid-rows > div').forEach(function (cell) {
+      var b = $('.listing-box', cell); if (!b) return;
+      var key = (($('.mobile-listing-address', b) || b).textContent + '|' + (($('.listing-box-title h3', b) || {}).textContent || '')).replace(/\s+/g, ' ').trim().toLowerCase();
+      if (seen[key]) cell.style.display = 'none'; else seen[key] = 1;
+    });
   }
   function enhanceMap() {
     var col = $('#scrolling-column');
@@ -591,10 +598,12 @@
      nothing listed, so identical results mean "no listings of their own". */
   function offerings(ox) {
     var grid = $('.ox__grid', ox), label = $('[data-zp-offer-label]', ox);
-    var brokerage = search('showagency=1&sortby=' + encodeURIComponent('listings.listingdate DESC'));
+    // these two lists must be asked for without "advanced=1", or BoldTrail answers with a general search
+    var plain = function (q) { return get('/index.php?' + q + '&rtype=grid&sortby=' + encodeURIComponent('listings.listingdate DESC')).then(parseResults); };
+    var brokerage = plain('showagency=1').catch(function () { return { count: 0, list: [], raw: [] }; });
     var mine = get('/agents.php').then(function (t) {
       var m = t.match(/index\.php\?(agentcodes=[^"'#&]+)/);
-      return m ? search(m[1] + '&sortby=' + encodeURIComponent('listings.listingdate DESC')) : { count: 0, list: [], raw: [] };
+      return m ? plain(m[1]) : { count: 0, list: [], raw: [] };
     }).catch(function () { return { count: 0, list: [], raw: [] }; });
     Promise.all([mine, brokerage]).then(function (r) {
       var own = r[0], all = r[1];
