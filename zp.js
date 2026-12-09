@@ -230,7 +230,8 @@
       var mapPage = /rtype=map/.test(location.search) || document.getElementById('listings-map');
       if (mapPage) {
         head.classList.add('zp-fixed');
-        var fit = function () { var m = document.getElementById('listings-map'); if (m) m.style.top = head.offsetHeight + 'px'; };
+        // BoldTrail positions the map under its own (taller) header; pin it under ours instead
+        var fit = function () { html.style.setProperty('--zp-head', head.offsetHeight + 'px'); };
         fit(); setTimeout(fit, 1500); window.addEventListener('resize', fit);
         setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300);
       } else {
@@ -371,6 +372,38 @@
     }
     if (side) side.style.display = 'none';
     detail.classList.add('zpd-full');
+    // "Property vs average": the market-report figures instead of bar graphs
+    var vh = $$('h2', detail).filter(function (h) { return /Property vs/i.test(h.textContent); })[0];
+    var val = vh && vh.nextElementSibling && vh.nextElementSibling.classList.contains('valuation') ? vh.nextElementSibling : null;
+    if (val) {
+      var items = $$('.valuation-item', val).map(function (it) {
+        var key = ($('.valuation-item-key', it) || {}).textContent || '';
+        var avg = (($('.avg-bargraph-amt', it) || {}).textContent || '').replace(/^\s*AVG\s*/i, '').trim();
+        var me = (($('.avg-bargraph-inset', it) || {}).textContent || '').trim();
+        return { k: key.trim(), avg: avg, me: me };
+      }).filter(function (x) { return x.k && x.me; });
+      if (items.length) {
+        var area = vh.textContent.replace(/^\s*Property vs\s*/i, '').trim();
+        var cmp = zpBlock('zpd-cmp', '<div class="tone-light zpd-cmp__in"><p class="lab">This home vs the area</p><h2 class="zpd-cmp__t">' + esc(area.replace(/^(.*?) in (.*)$/, '$1 in $2')) + '</h2>' +
+          '<dl class="zpx-kpis">' + items.map(function (x) {
+            return '<div><dt>This home · ' + esc(x.k.toLowerCase()) + '</dt><dd>' + esc(x.me) + '</dd><dd class="zpx-cmp">Area average ' + esc(x.avg) + '</dd></div>';
+          }).join('') + '</dl></div>');
+        vh.parentNode.insertBefore(cmp, vh);
+        vh.remove(); val.remove();
+      }
+    }
+    // Similar properties: the design's listing cards, three across
+    var simWrap = $('.details-page .listings.container');
+    if (simWrap) {
+      var parsed = parseResults('<div>' + simWrap.innerHTML + '</div>');
+      if (parsed.list.length) {
+        var sim = zpBlock('zpd-similar', '<div class="tone-light zpd-similar__in"><div class="wrap"><p class="lab">Available properties</p>' +
+          '<h2 class="sh__t">Similar <em>properties</em></h2><ul class="gd__grid zpd-similar__grid" role="list">' +
+          parsed.list.slice(0, 6).map(function (l) { return card(l); }).join('') + '</ul></div></div>');
+        simWrap.parentNode.insertBefore(sim, simWrap);
+        simWrap.style.display = 'none';
+      }
+    }
     setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
     setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 800);
   }
