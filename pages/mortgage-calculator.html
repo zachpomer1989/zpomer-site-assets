@@ -1,0 +1,25 @@
+<section aria-labelledby="page-title" class="pg pg--photo"><div aria-hidden="true" class="pg__media"><picture style="--mf-ar:1.7778"><source sizes="100vw" srcset="{{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_480.webp 480w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_768.webp 768w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1200.webp 1200w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1600.webp 1600w" type="image/webp"/><img alt="Dining room with a round table and garden windows" decoding="sync" fetchpriority="high" height="1440" loading="eager" sizes="100vw" src="{{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1200.webp" srcset="{{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_480.webp 480w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_768.webp 768w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1200.webp 1200w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1600.webp 1600w" style="background-color:#96948b;object-position:50% 50%" width="2560"/></picture></div><div class="wrap pg__in"><nav aria-label="Breadcrumb" class="crumbs"><ol role="list"><li><a href="/">Home</a></li><li aria-current="page">Mortgage calculator</li></ol></nav><p class="lab lab--rule">Plan your purchase</p><h1 class="pg__title" id="page-title">Mortgage <em>calculator</em></h1><div class="pg__foot"><p class="pg__sub">Estimate a monthly payment, including property tax, insurance and HOA dues.</p></div></div></section><section aria-label="Calculator" class="mc" data-mortgage="">
+<div class="wrap mc__in">
+<div class="mc__form lf">
+<label class="field"><span>Home price</span><input autocomplete="off" data-fmt="money" inputmode="numeric" name="price" spellcheck="false" type="text" value="$4,450,000"/></label>
+<label class="field mc__range"><span>Down payment</span><input aria-describedby="mc-down" max="60" min="0" name="down" step="1" type="range" value="20"/><output data-down-label="" id="mc-down"></output></label>
+<div class="lf__row">
+<label class="field"><span>Interest rate</span><input autocomplete="off" data-fmt="pct" inputmode="decimal" name="rate" spellcheck="false" type="text" value="6.5%"/></label>
+<label class="field"><span>Loan term</span><select name="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
+</div>
+<div class="lf__row">
+<label class="field"><span>Property tax a year</span><input autocomplete="off" data-fmt="pct" inputmode="decimal" name="tax" spellcheck="false" type="text" value="1.2%"/></label>
+<label class="field"><span>Insurance a year</span><input autocomplete="off" data-fmt="pct" inputmode="decimal" name="insurance" spellcheck="false" type="text" value="0.35%"/></label>
+</div>
+<label class="field"><span>HOA dues a month</span><input autocomplete="off" data-fmt="money" inputmode="numeric" name="hoa" spellcheck="false" type="text" value="$0"/></label>
+</div>
+<div aria-live="polite" class="mc__out">
+<p class="lab">Estimated monthly payment</p>
+<p class="mc__total"><b data-out="total"></b></p>
+<div class="pay pay--lg"><div aria-hidden="true" class="pay__ring"><span></span></div>
+<dl class="pay__rows"><div><dt><i class="k1"></i>Principal &amp; interest</dt><dd data-out="pi"></dd></div><div><dt><i class="k2"></i>Property tax</dt><dd data-out="tax"></dd></div><div><dt><i class="k3"></i>Insurance</dt><dd data-out="ins"></dd></div><div><dt><i class="k4"></i>HOA</dt><dd data-out="hoa"></dd></div><div class="pay__loan"><dt>Loan amount</dt><dd data-out="loan"></dd></div></dl></div>
+<p class="pd__note">Estimates only, not a loan offer. Ask Zach to introduce a trusted lender.</p>
+<p><a class="bt" href="/contact">Talk to Zach<svg aria-hidden="true" class="i i-arrow" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="20"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></p>
+</div>
+</div>
+</section>

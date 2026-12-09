@@ -1,0 +1,21 @@
+/* Zach Pomer site on BoldTrail: page plumbing (the design itself is site.css, scoped to .zp-root) */
+html.zp-loading body{opacity:0!important}
+html.zp-loading.zp-failsafe body{opacity:1!important}
+body.zp-page,body.zp-chrome{padding-top:0!important;margin-top:0!important;background:#22272e}
+body.zp-page .page-wrapper{padding-top:0!important;background:#22272e}
+body.zp-page .page-wrapper>*:not(#zp-root):not(#footer):not(.modal):not(script):not(style):not(link){display:none!important}
+body.zp-chrome #header,body.zp-chrome #fixed-header-spacer,body.zp-chrome #footer-cta{display:none!important}
+body.zp-page #footer-cta{display:none!important}
+html.zp-menu-open,html.zp-menu-open body{overflow:hidden!important}
+.zp-root.zp-head-only{position:relative;z-index:1000}
+.zp-root.zp-head-only .site-head{position:sticky!important;top:0}
+.zp-root.zp-fixed{position:fixed!important;top:0;left:0;right:0;z-index:1000}
+.zp-root.zp-foot-only{margin-top:0}
+.zp-spacer{height:var(--zp-head,88px)}
+html.zp-noscroll,html.zp-noscroll body{overflow:hidden!important}
+.zp-dialog{position:fixed;inset:0;z-index:100200;background:rgba(18,21,26,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+.zp-dialog__box{background:#fbf6ef;color:#22272e;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:40px 32px 22px;position:relative;font:400 16px/1.6 "futura-pt","Jost",system-ui,sans-serif}
+.zp-dialog__x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:30px;line-height:1;cursor:pointer;color:#22272e}
+.zp-dialog__t{font:400 34px/1.1 "garamond-premier-pro-display","EB Garamond",Georgia,serif;margin:0 0 8px;color:#22272e}
+.zp-dialog__p{margin:0 0 16px;color:#4a4f57;font-size:15px}
+.zp-dialog .zp-form-frame{width:100%;border:0;min-height:520px;display:block;background:#fff}

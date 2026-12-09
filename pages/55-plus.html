@@ -1,0 +1,290 @@
+<style>/* ==========================================================================
+/buying/ and /selling/ — the guide lead-magnet pages (templates/agent/modules/_guides.php, page-buying.php,
+page-selling.php). One layer for every design: it reads each design's own tokens (--f-heading / --f-sans,
+--ink --bg --muted --line --surface --accent, --inv-* for the dark bands, --pad --max --gut --ease) with the same
+fallbacks account.css uses, so the page belongs to whichever design renders it. The page head keeps the design's
+own .pagehead rules and only inverts them over the photograph. Form controls keep the design's .field / .btn.
+Type (W3): a heading 40px and up is the Display cut (--f-heading + --fvs-display), 20-40px the Subhead cut
+(--f-subhead + --fvs-sub), both set by Site\Renderer; nothing above 400, 300 where a lighter face may take over.
+========================================================================== */
+.gp-head,.gp-intro,.gp-ch,.gp-bleed,.gp-mk,.gp-areas,.gp-proof,.gp-guide,.gp-next {
+--gp-ink: var(--ink, var(--gm, var(--mf-dark)));
+--gp-muted: var(--muted, var(--ink-2, var(--mf-mute-ed)));
+--gp-paper: var(--bg, var(--paper, #fbf8f3));
+--gp-surface: var(--surface, rgba(0, 0, 0, .05));
+--gp-line: var(--line, rgba(0, 0, 0, .14));
+--gp-a: var(--accent, var(--mf-dark));
+--gp-ease: var(--ease, cubic-bezier(.19, 1, .22, 1));
+--gp-fh: var(--f-heading, var(--f-display, var(--fh, serif)));
+--gp-fsub: var(--f-subhead, var(--gp-fh));
+--gp-fs: var(--f-sans, system-ui, sans-serif);
+}
+
+/* ---- Page head: the design's .pagehead over a full-bleed photograph ----------------------------------------- */
+.gp-head { position: relative; isolation: isolate; }
+.gp-head--photo { color: #fff; min-height: min(78vh, 760px); display: grid; align-items: end; overflow: hidden; }
+.gp-head__media { position: absolute; inset: 0; z-index: -1; background: var(--gp-surface); }
+.gp-head__media picture, .gp-head__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gp-head__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20, 22, 26, .74) 0%, rgba(20, 22, 26, .28) 48%, rgba(20, 22, 26, .18) 100%); }
+.gp-head--photo .pagehead, .gp-head--photo .pagehead.gp-head__text { background: transparent; color: #fff; padding-bottom: clamp(44px, 6vw, 96px); margin: 0; text-align: left; }
+.gp-head--photo .pagehead__title, .gp-head--photo .pagehead .eyebrow, .gp-head--photo .pagehead__sub, .gp-head--photo .crumbs { color: #fff; text-shadow: 0 1px 24px rgba(0, 0, 0, .25); }
+.gp-head--photo .pagehead .eyebrow::before, .gp-head--photo .pagehead .eyebrow::after { background: #fff; }
+.gp-head--photo .pagehead__title { font-weight: 300; font-variation-settings: var(--fvs-display, normal); max-width: 12ch; }
+/* W6: on a residential design the italic over the photograph is the light blue, never the brand blue on dark. */
+.gp-head--res.gp-head--photo .pagehead__title em { color: var(--accent-on-dark, #b9d6f0); }
+.gp-head--photo .pagehead__sub { max-width: 52ch; margin-inline: 0; }
+.gp-head .pagehead__sub { font: 400 clamp(16px, 1.3vw, 19px)/1.5 var(--gp-fs); }
+
+/* ---- Intro: one sentence and the call ---------------------------------------------------------------------- */
+.gp-intro { background: var(--gp-paper); color: var(--gp-ink); padding: clamp(40px, 5vw, 72px) 0 clamp(16px, 2vw, 32px); }
+.gp-intro__in { display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 48px); align-items: center; justify-content: space-between; }
+.gp-intro__lede { margin: 0; max-width: 34ch; font: 400 clamp(24px, 2.4vw, 36px)/1.2 var(--gp-fsub); font-variation-settings: var(--fvs-sub, normal); letter-spacing: -.01em; }
+.gp-intro__cta { flex: none; }
+.gp-intro__cta .i, .gp-done__dl .i { width: 16px; height: 16px; }
+
+/* ---- Chapters: the process beside the photography ---------------------------------------------------------- */
+.gp-ch { background: var(--gp-paper); color: var(--gp-ink); padding: clamp(40px, 5.5vw, 88px) 0; }
+.gp-ch__in { display: grid; gap: clamp(24px, 4vw, 72px); align-items: center; }
+@media (min-width: 900px) {
+.gp-ch__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.gp-ch--flip .gp-ch__media { order: 2; }
+.gp-ch--nopic .gp-ch__in { grid-template-columns: minmax(0, 1fr); }
+.gp-ch--nopic .gp-ch__body { max-width: 62ch; }
+}
+.gp-ch__media { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--gp-surface); }
+.gp-ch--flip .gp-ch__media { aspect-ratio: 5 / 4; }
+.gp-ch__media picture, .gp-ch__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gp-ch__no { margin: 0 0 14px; font: 400 clamp(44px, 5vw, 76px)/1 var(--gp-fh); font-variation-settings: var(--fvs-display, normal); color: var(--gp-a); letter-spacing: -.02em; }
+.gp-ch__title { margin: 0 0 16px; font: 300 clamp(34px, 3.6vw, 56px)/1.04 var(--gp-fh); font-variation-settings: var(--fvs-display, normal); letter-spacing: -.015em; }
+.gp-ch__lede { margin: 0 0 clamp(22px, 2.6vw, 36px); max-width: 48ch; font: 400 clamp(16px, 1.25vw, 19px)/1.55 var(--gp-fs); color: var(--gp-muted); }
+.gp-ch__lists { display: grid; gap: clamp(18px, 2vw, 28px); padding-top: 22px; border-top: 1px solid var(--gp-line); }
+@media (min-width: 600px) { .gp-ch__lists { grid-template-columns: 1fr 1fr; } }
+.gp-ch__label { margin: 0 0 10px; font: 500 11px/1.2 var(--gp-fs); letter-spacing: .2em; text-transform: uppercase; color: var(--gp-muted); }
+.gp-ch__list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gp-ch__list li { position: relative; padding-left: 18px; font: 400 14.5px/1.5 var(--gp-fs); }
+.gp-ch__list li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 1px; background: var(--gp-a); }
+
+/* ---- The full-bleed moment --------------------------------------------------------------------------------- */
+.gp-bleed { position: relative; isolation: isolate; min-height: min(80vh, 720px); display: grid; align-items: end; overflow: hidden; color: #fff; }
+.gp-bleed__media { position: absolute; inset: -8% 0; z-index: -1; background: var(--gp-surface); }
+.gp-bleed__media picture, .gp-bleed__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gp-bleed__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20, 22, 26, .6), rgba(20, 22, 26, 0) 60%); }
+.gp-bleed__in { padding: clamp(32px, 5vw, 72px) 0; }
+.gp-bleed__line { margin: 0; max-width: 22ch; font: 300 clamp(30px, 4.2vw, 64px)/1.05 var(--gp-fh); font-variation-settings: var(--fvs-display, normal); letter-spacing: -.02em; text-shadow: 0 1px 24px rgba(0, 0, 0, .3); }
+
+/* ---- How {first} markets a home: the agent's Listing Studio pieces ------------------------------------------ */
+.gp-mk { background: var(--gp-paper); color: var(--gp-ink); padding: clamp(48px, 7vw, 120px) 0; }
+.gp-mk__grid { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(14px, 2vw, 28px); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.gp-mk__item { margin: 0; }
+.gp-mk__fig { margin: 0; }
+.gp-mk__pic, .gp-mk__fig picture { display: block; width: 100%; height: auto; background: var(--gp-surface); border: 1px solid var(--gp-line); }
+.gp-mk__fig picture img { display: block; width: 100%; height: auto; }
+.gp-mk__cap { margin: 10px 0 0; font: 500 11px/1.4 var(--gp-fs); letter-spacing: .16em; text-transform: uppercase; color: var(--gp-muted); }
+
+/* ---- {first} knows {region}: community tiles --------------------------------------------------------------- */
+.gp-areas { background: var(--gp-paper); color: var(--gp-ink); padding: clamp(48px, 7vw, 120px) 0; }
+.gp-areas__row { margin: 0; padding: 0 0 8px; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: min(68vw, 300px); gap: clamp(12px, 1.6vw, 22px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+@media (min-width: 1000px) { .gp-areas__row { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; } }
+.gp-areas__item { scroll-snap-align: start; }
+.gp-areas__tile { display: grid; gap: 12px; color: inherit; text-decoration: none; }
+.gp-areas__pic { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--gp-surface); }
+.gp-areas__pic picture, .gp-areas__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--gp-ease); }
+.gp-areas__tile:hover .gp-areas__pic img, .gp-areas__tile:focus-visible .gp-areas__pic img { transform: scale(1.03); }
+.gp-areas__name { font: 400 clamp(20px, 1.7vw, 26px)/1.15 var(--gp-fsub); font-variation-settings: var(--fvs-sub, normal); }
+.gp-areas__more { display: inline-flex; align-items: center; gap: 8px; font: 500 11px/1 var(--gp-fs); letter-spacing: .18em; text-transform: uppercase; color: var(--gp-muted); }
+.gp-areas__more .i { width: 14px; height: 14px; transition: transform .5s var(--gp-ease); }
+.gp-areas__tile:hover .gp-areas__more .i { transform: translateX(4px); }
+
+/* ---- One proof ----------------------------------------------------------------------------------------------- */
+.gp-proof { background: var(--inv-bg, var(--gp-ink)); color: var(--inv-ink, var(--gp-paper)); padding: clamp(56px, 8vw, 128px) 0; text-align: center; }
+.gp-proof .eyebrow { color: var(--inv-muted, inherit); }
+.gp-proof .eyebrow::before, .gp-proof .eyebrow::after { background: var(--inv-ink, currentColor); }
+.gp-proof__in { max-width: 56rem; }
+.gp-proof__q { margin: 0 auto; max-width: 30ch; font: 300 clamp(24px, 2.6vw, 40px)/1.25 var(--gp-fh); font-variation-settings: var(--fvs-display, normal); letter-spacing: -.01em; }
+.gp-proof__q p { margin: 0; }
+.gp-proof__who { margin: 22px 0 0; font: 500 11px/1.4 var(--gp-fs); letter-spacing: .2em; text-transform: uppercase; color: var(--inv-muted, inherit); }
+.gp-proof__all { margin: 28px 0 0; }
+.gp-proof .more { color: inherit; background-image: linear-gradient(currentColor, currentColor); }
+.gp-proof__figs { margin: 0; padding: 0; display: grid; gap: clamp(20px, 3vw, 48px); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.gp-proof__figs div { display: grid; gap: 10px; }
+.gp-proof__figs dd { margin: 0; font: 300 clamp(44px, 5vw, 80px)/1 var(--gp-fh); font-variation-settings: var(--fvs-display, normal); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em; }
+.gp-proof__figs dt { font: 500 11px/1.4 var(--gp-fs); letter-spacing: .2em; text-transform: uppercase; color: var(--inv-muted, inherit); }
+.gp-proof__src { margin: 28px 0 0; font: 400 12px/1.5 var(--gp-fs); color: var(--inv-muted, inherit); }
+
+/* ---- The guide request (W7): the cover on the left, one sentence and the short form on the right ------------ */
+.gp-guide { background: var(--gp-paper); color: var(--gp-ink); padding: clamp(56px, 8vw, 128px) 0; scroll-margin-top: 90px; overflow: hidden; }
+.gp-guide__in { display: grid; gap: clamp(36px, 5vw, 88px); align-items: center; }
+@media (min-width: 900px) { .gp-guide__in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.gp-guide__side { display: grid; gap: clamp(22px, 2.6vw, 36px); }
+.gp-guide__title { margin: 0 0 18px; font: 300 clamp(40px, 4.6vw, 76px)/1 var(--gp-fh); font-variation-settings: var(--fvs-display, normal); letter-spacing: -.02em; }
+.gp-guide__title em { font-style: italic; }
+.gp-guide__lede { margin: 0; max-width: 44ch; font: 400 clamp(16px, 1.3vw, 20px)/1.55 var(--gp-fs); color: var(--gp-muted); }
+.gp-guide__form { border: 1px solid var(--gp-line); padding: clamp(22px, 3vw, 40px); }
+@supports (background: color-mix(in srgb, red 5%, transparent)) { .gp-guide__form { background: color-mix(in srgb, var(--gp-a) 6%, transparent); } }
+.gp-guide .lf--guide .form-body { padding: 0; display: grid; gap: 14px; }
+.gp-guide .lf__title { margin: 0 0 6px; font: 400 clamp(22px, 2vw, 28px)/1.15 var(--gp-fsub); font-variation-settings: var(--fvs-sub, normal); }
+.gp-guide .field--hidden { display: none; }
+.gp-guide .lf__legal { font: 400 12px/1.5 var(--gp-fs); color: var(--gp-muted); }
+.gp-done h3 { font: 300 clamp(28px, 2.6vw, 40px)/1.05 var(--gp-fsub); font-variation-settings: var(--fvs-sub, normal); }
+.gp-done__dl { margin-top: 6px; }
+.gp-done__note { margin: 14px 0 0; max-width: 40ch; font: 400 14px/1.5 var(--gp-fs); color: var(--gp-muted); }
+
+/* The cover: the guide's real first page (or the drawn one), turned a little, on a soft shadow. */
+/* `rotate`, not transform: the reveal animation owns transform on [data-reveal]. */
+.gp-cover { margin: 0 auto; width: min(100%, 420px); rotate: -3deg; transform-origin: 50% 60%; }
+.gp-cover__img, .gp-cover__page { display: block; width: 100%; height: auto; aspect-ratio: 935 / 1210; background: #fff;
+box-shadow: 0 1px 2px rgba(20, 22, 26, .12), 0 12px 24px -8px rgba(20, 22, 26, .22), 0 40px 80px -24px rgba(20, 22, 26, .32); }
+.gp-cover__page { position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr; background: var(--mf-brand, var(--gp-ink)); color: #fff; }
+.gp-cover__photo { aspect-ratio: 612 / 392; overflow: hidden; }
+.gp-cover__photo picture, .gp-cover__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gp-cover__words { display: flex; flex-direction: column; padding: 9% 8% 7%; }
+.gp-cover__kind { margin: 0 0 10px; font: 500 10px/1.2 var(--gp-fs); letter-spacing: .24em; text-transform: uppercase; opacity: .78; }
+.gp-cover__title { margin: 0; font: 400 clamp(24px, 2.4vw, 32px)/1.06 var(--gp-fsub); font-variation-settings: var(--fvs-sub, normal); }
+.gp-cover__by { margin: auto 0 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .4); font: 400 15px/1.2 var(--gp-fsub); font-variation-settings: var(--fvs-sub, normal); }
+.gp-cover__by span { display: block; margin-bottom: 4px; font: 500 9px/1.2 var(--gp-fs); letter-spacing: .2em; text-transform: uppercase; opacity: .78; }
+@media (max-width: 899px) { .gp-cover { width: min(72%, 340px); } }
+
+/* ---- Next (W8): two photo cards ---------------------------------------------------------------------------------- */
+.gp-next { background: var(--gp-paper); color: var(--gp-ink); padding: 0 0 clamp(56px, 7vw, 112px); }
+.gp-next__in { margin: 0; padding: clamp(32px, 4vw, 56px) 0 0; list-style: none; display: grid; gap: clamp(20px, 2.6vw, 40px); border-top: 1px solid var(--gp-line); }
+@media (min-width: 700px) { .gp-next__in { grid-template-columns: 1fr 1fr; } }
+.gp-next__card { display: grid; gap: 10px; color: inherit; text-decoration: none; }
+.gp-next__pic { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--gp-surface); margin-bottom: 8px; }
+.gp-next__pic picture, .gp-next__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--gp-ease); }
+.gp-next__card:hover .gp-next__pic img, .gp-next__card:focus-visible .gp-next__pic img { transform: scale(1.03); }
+.gp-next__t { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font: 400 clamp(24px, 2.2vw, 34px)/1.1 var(--gp-fsub); font-variation-settings: var(--fvs-sub, normal); }
+.gp-next__t .i { width: 20px; height: 20px; flex: none; align-self: center; transition: transform .5s var(--gp-ease); }
+.gp-next__card:hover .gp-next__t .i { transform: translateX(6px); }
+.gp-next__line { max-width: 44ch; font: 400 15px/1.5 var(--gp-fs); color: var(--gp-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+.gp-areas__pic img, .gp-areas__more .i, .gp-next__pic img, .gp-next__t .i { transition: none; }
+}
+
+/* Selling and Buying pages, "In their words": on the residential designs the band is the brokerage blue (Zach,
+2026-10-23c), with white words; the luxury designs keep their own dark ground. The quote is an excerpt (H::excerpt)
+set a little wider, so a long story no longer runs a narrow column down the page. */
+html:not([class*="t-luxury"]) .gp-proof { --inv-bg: var(--mf-brand); --inv-ink: #fff; --inv-muted: rgba(255, 255, 255, .78); background: var(--mf-brand); color: #fff; }
+.gp-proof__q { max-width: 36ch; }
+/* Reviews and figures on a phone: the quote reads at body-plus size with room at the sides, the figures sit two across */
+@media (max-width: 620px) {
+.gp-proof { padding: 56px 0; }
+.gp-proof__in { padding-inline: 24px; }
+.gp-proof__q { max-width: none; font-size: 22px; line-height: 1.35; letter-spacing: 0; text-wrap: balance; }
+.gp-proof__who { margin-top: 18px; letter-spacing: .14em; }
+.gp-proof__figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+.gp-proof__figs dd { font-size: 38px; }
+.gp-proof__figs dt { letter-spacing: .12em; }
+}
+/* A pathway's specialty page (templates/agent/modules/page-pathway.php), on top of guides.css. Tokens from the design. */
+.pw-how{padding:clamp(48px,8vw,104px) 0}
+.pw-how__grid{list-style:none;margin:0;padding:0;display:grid;gap:clamp(20px,3vw,36px);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pw-how__item{padding:clamp(22px,3vw,34px);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:var(--radius,6px);background:color-mix(in srgb,var(--bg) 92%,var(--ink) 8%)}
+.pw-how__t{font:400 clamp(21px,2.2vw,26px)/1.2 var(--f-heading);margin:0 0 10px}
+.pw-how__item p{margin:0;font-size:15.5px;line-height:1.55;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.pw-res{padding:clamp(48px,8vw,104px) 0}
+.pw-res__lede{max-width:60ch;margin:-8px 0 28px;font-size:17px;line-height:1.55;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.pw-res__grid{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.pw-res__group h3{font:500 12px/1.2 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.pw-res__group ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pw-res__group li{font-size:15.5px;line-height:1.4;padding-left:16px;position:relative}
+.pw-res__group li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.pw-cta{padding:clamp(56px,9vw,120px) 0;background:var(--ink);color:var(--bg)}
+.pw-cta__in{max-width:720px;text-align:center}
+.pw-cta .eyebrow{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.pw-cta__title{font:400 clamp(30px,4.2vw,52px)/1.08 var(--f-heading);margin:8px 0 14px}
+.pw-cta__title em{font-style:italic;color:var(--accent-on-dark,var(--accent))}
+.pw-cta__lede{font-size:17px;line-height:1.55;max-width:56ch;margin:0 auto 26px;color:color-mix(in srgb,var(--bg) 82%,transparent)}
+.pw-cta .btn--solid{background:var(--bg);color:var(--ink)}
+@media (max-width:700px){.pw-how,.pw-res{padding:44px 0}}
+/* The questions people ask (mf_faq in agent/modules/_lib.php; open and close: agent.js [data-faq]). Set in the design's own
+tokens through guides.css (--gp-*), so it arrives in each design's type and accent. Motion: transform, opacity and
+height only, eased with the design's curve; none of it runs for prefers-reduced-motion.
+Desktop: the heading and "Ask <first>" stay in view in a side column while the numbered questions scroll beside it.
+The agent's accent draws the lines and the hover ring; the open mark and the number are ink, because some
+accents are pale (a lavender is unreadable as a filled ring).
+.mf-faq--cols: no side column, the questions in two columns under the heading (the specialty "dossier" layout). */
+/* the design's tokens, with the same fallbacks as guides.css (whose --gp-* live on its own sections, not on this one) */
+.mf-faq{--gp-ink:var(--ink,var(--gm,var(--mf-dark)));--gp-muted:var(--muted,var(--ink-2,var(--mf-mute-ed)));--gp-paper:var(--bg,var(--paper,#fbf8f3));
+--gp-a:var(--accent,var(--mf-dark));--gp-ease:var(--ease,cubic-bezier(.19,1,.22,1));--gp-fh:var(--f-heading,var(--f-display,var(--fh,serif)));
+--gp-fsub:var(--f-subhead,var(--gp-fh));--gp-fs:var(--f-sans,system-ui,sans-serif)}
+.mf-faq{--fq-a:var(--gp-a);--fq-line:color-mix(in srgb,var(--gp-ink) 14%,transparent);padding:clamp(64px,9vw,128px) 0;background:color-mix(in srgb,var(--gp-paper) 92%,var(--gp-ink) 8%);color:var(--gp-ink);position:relative;overflow:clip}
+.mf-faq__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,112px);align-items:start}
+.mf-faq__side{position:sticky;top:clamp(96px,14vh,140px)}
+.mf-faq__side .shead{margin:0 0 18px}
+.mf-faq__side .section-title{font-size:clamp(40px,4.6vw,72px);line-height:.98;letter-spacing:-.015em}
+.mf-faq__count{margin:0 0 32px;font:400 15px/1.5 var(--gp-fs);color:var(--gp-muted)}
+
+/* "Ask <first> directly": the agent's face and a line that reads like a note, the arrow travels on hover */
+.mf-faq__ask{display:inline-flex;align-items:center;gap:14px;padding:12px 20px 12px 12px;border:1px solid var(--fq-line);border-radius:999px;color:inherit;text-decoration:none;
+background:color-mix(in srgb,var(--gp-paper) 70%,transparent);transition:border-color .4s var(--gp-ease),background-color .4s var(--gp-ease),transform .5s var(--gp-ease)}
+.mf-faq__ask span{display:grid;font:500 16px/1.25 var(--gp-fs)}
+.mf-faq__ask small{font-size:12px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--gp-muted)}
+.mf-faq__face{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none}
+.mf-faq__face img{width:100%;height:100%;object-fit:cover}
+.mf-faq__ask svg{width:18px;height:18px;transition:transform .5s var(--gp-ease)}
+.mf-faq__ask:hover{border-color:var(--fq-a);background:var(--gp-paper)}
+.mf-faq__ask:hover svg{transform:translateX(5px)}
+.mf-faq__ask:focus-visible{outline:2px solid var(--fq-a);outline-offset:3px}
+
+/* The list: a hairline per question that draws itself in from the left as the question arrives */
+.mf-faq__list{display:grid;counter-reset:fq}
+.mf-faq__item{position:relative;border-bottom:1px solid var(--fq-line)}
+.mf-faq__item:first-child{border-top:1px solid var(--fq-line)}
+.mf-faq__item::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--fq-a);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--gp-ease)}
+.mf-faq__item:hover::after,.mf-faq__item[open]::after{transform:scaleX(1)}
+
+.mf-faq__q{display:grid;grid-template-columns:3.2em minmax(0,1fr) 44px;align-items:center;gap:16px;padding:26px 0;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.mf-faq__q::-webkit-details-marker{display:none}
+.mf-faq__q:focus-visible{outline:2px solid var(--fq-a);outline-offset:4px;border-radius:2px}
+.mf-faq__n{font:400 15px/1 var(--gp-fs);letter-spacing:.14em;color:var(--gp-muted);font-variant-numeric:tabular-nums;transition:color .4s var(--gp-ease)}
+.mf-faq__t{font:400 clamp(20px,1.9vw,27px)/1.25 var(--gp-fsub);letter-spacing:-.005em;transition:transform .6s var(--gp-ease),color .4s var(--gp-ease)}
+.mf-faq__item:hover .mf-faq__t{transform:translateX(6px)}
+.mf-faq__item[open] .mf-faq__n,.mf-faq__item:hover .mf-faq__n{color:var(--gp-ink)}
+
+/* The mark: a ring with a plus that turns into a minus; the ring fills with the accent when the answer is open */
+.mf-faq__i{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--fq-line);justify-self:end;
+transition:background-color .45s var(--gp-ease),border-color .45s var(--gp-ease),transform .6s var(--gp-ease)}
+.mf-faq__i::before,.mf-faq__i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-.75px 0 0 -7px;background:currentColor;border-radius:1px;
+transition:transform .55s var(--gp-ease),background-color .45s var(--gp-ease)}
+.mf-faq__i::after{transform:rotate(90deg)}
+.mf-faq__item:hover .mf-faq__i{border-color:var(--fq-a);transform:rotate(90deg)}
+.mf-faq__item[open] .mf-faq__i{background:var(--gp-ink);border-color:var(--gp-ink);transform:none}
+.mf-faq__item[open] .mf-faq__i::before,.mf-faq__item[open] .mf-faq__i::after{background:var(--gp-paper)}
+.mf-faq__item[open] .mf-faq__i::after{transform:rotate(0)}
+
+/* The answer: the height opens (agent.js), the words rise into place a beat later */
+.mf-faq__a{overflow:hidden}
+.mf-faq__ai{padding:0 calc(44px + 16px) 30px calc(3.2em + 16px)}
+.mf-faq__p{margin:0 0 .9em;max-width:62ch;font:400 17px/1.7 var(--gp-fs);color:color-mix(in srgb,var(--gp-ink) 78%,transparent)}
+.mf-faq__p:last-child{margin-bottom:0}
+.mf-faq__list.is-ready .mf-faq__ai{opacity:0;transform:translateY(10px);transition:opacity .5s var(--gp-ease) .08s,transform .7s var(--gp-ease) .08s}
+.mf-faq__list.is-ready .mf-faq__item.is-open .mf-faq__ai{opacity:1;transform:none}
+
+/* Two columns of questions, the heading above (no side column) */
+.mf-faq--cols .mf-faq__in{grid-template-columns:minmax(0,1fr)}
+.mf-faq--cols .mf-faq__side{position:static;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px}
+.mf-faq--cols .mf-faq__side .shead{margin:0}
+.mf-faq--cols .mf-faq__count{display:none}
+.mf-faq--cols .mf-faq__list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,72px)}
+.mf-faq--cols .mf-faq__item:nth-child(2){border-top:1px solid var(--fq-line)}
+
+@media (max-width:960px){
+.mf-faq__in{grid-template-columns:minmax(0,1fr);gap:28px}
+.mf-faq__side{position:static}
+.mf-faq__count{margin-bottom:20px}
+}
+@media (max-width:760px){
+.mf-faq--cols .mf-faq__list{grid-template-columns:minmax(0,1fr)}
+.mf-faq--cols .mf-faq__item:nth-child(2){border-top:0}
+.mf-faq__q{grid-template-columns:2.4em minmax(0,1fr) 40px;gap:12px;padding:22px 0}
+.mf-faq__i{width:40px;height:40px}
+.mf-faq__ai{padding:0 0 26px calc(2.4em + 12px)}
+.mf-faq__p{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+.mf-faq *,.mf-faq *::before,.mf-faq *::after{transition:none!important}
+.mf-faq__list.is-ready .mf-faq__ai{opacity:1;transform:none}
+.mf-faq__item:hover .mf-faq__t,.mf-faq__item:hover .mf-faq__i{transform:none}
+}
+</style><div class="gp-head gp-head--photo"><div aria-hidden="true" class="gp-head__media"><picture class="gp-head__pic" style="--mf-ar:1.334"><source sizes="100vw" srcset="{{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_480.webp 480w, {{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_768.webp 768w, {{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_1200.webp 1200w, {{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_1600.webp 1600w" type="image/webp"/><img alt="Covered loggia with a dining table at dusk" decoding="sync" fetchpriority="high" height="1919" loading="eager" sizes="100vw" src="{{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_1200.webp" srcset="{{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_480.webp 480w, {{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_768.webp 768w, {{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_1200.webp 1200w, {{CDN}}/img/01_01M8T17WWGQP3FJT3YKY5CNREN_1600.webp 1600w" style="background-color:#8f8b6e;object-position:50% 50%" width="2560"/></picture></div><section aria-labelledby="page-title" class="pagehead gp-head__text"><div class="wrap"><nav aria-label="Breadcrumb" class="crumbs"><ol role="list"><li><a href="/">Home</a></li><li aria-current="page">Selling a longtime home, and what comes next</li></ol></nav><p class="eyebrow">Homeowners 55+ and their families</p><h1 class="pagehead__title" id="page-title">Selling a longtime home, <em>and what comes next</em></h1><p class="pagehead__sub">A move later in life is rarely only about the house. Zach helps homeowners 55 and better, and the families helping them, decide at their own pace, sell a longtime home well, and find the right next home, including the 55+ communities around Palm Springs.</p></div></section></div><section aria-label="Introduction" class="gp-intro"><div class="wrap gp-intro__in" data-reveal=""><p class="gp-intro__lede">Whether you are planning years ahead, helping a parent, or simply curious what your home is worth, start here. Nothing on this page asks you to decide anything.</p><a class="btn btn--solid gp-intro__cta" href="/seniors-palm-springs"><svg aria-hidden="true" class="i i-download" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="20"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Get the free guide</a></div></section><section aria-labelledby="pw-how-title" class="pw-how"><div class="wrap"><div class="shead"><div><p class="eyebrow">How Zach helps</p><h2 class="section-title" id="pw-how-title">What you can <em>expect</em></h2></div></div><ul class="pw-how__grid" data-stagger="" role="list"><li class="pw-how__item" data-reveal=""><h3 class="pw-how__t">A plan at your pace</h3><p>One conversation to understand what would make life easier, then a simple written plan: what the home is worth, what to do to it (often less than you fear), and when.</p></li><li class="pw-how__item" data-reveal=""><h3 class="pw-how__t">The family, together</h3><p>Sons, daughters and caregivers are welcome in every conversation, in person or on video from far away. Zach works with the homeowner and the family as one team.</p></li><li class="pw-how__item" data-reveal=""><h3 class="pw-how__t">A team that does the heavy lifting</h3><p>Senior move managers, organizers, estate sale companies, movers, handymen and cleaners, plus the attorneys and tax professionals to ask the right questions. Zach coordinates them.</p></li><li class="pw-how__item" data-reveal=""><h3 class="pw-how__t">The next home</h3><p>55+ communities, single-level homes, lock-and-leave condominiums, or a home near family in another city. Zach knows the communities around Palm Springs and can arrange visits.</p></li></ul></div></section><section aria-labelledby="pw-st-1" class="gp-ch" data-reveal=""><div class="wrap gp-ch__in"><figure class="gp-ch__media" data-reveal="zoom"><picture class="gp-ch__pic" style="--mf-ar:1.3333"><source sizes="(min-width: 1000px) 50vw, 100vw" srcset="{{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_480.webp 480w, {{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_768.webp 768w, {{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_1200.webp 1200w, {{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_1600.webp 1600w" type="image/webp"/><img alt="Back of the house and the lawn under string lights at dusk" decoding="async" height="1920" loading="lazy" sizes="(min-width: 1000px) 50vw, 100vw" src="{{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_1200.webp" srcset="{{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_480.webp 480w, {{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_768.webp 768w, {{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_1200.webp 1200w, {{CDN}}/img/01_01M8T17WWZX4F7FF6HFXC6V277_1600.webp 1600w" style="background-color:#68716b;object-position:50% 50%" width="2560"/></picture></figure><div class="gp-ch__body"><p class="gp-ch__no">01</p><h2 class="gp-ch__title" id="pw-st-1">A conversation</h2><p class="gp-ch__lede">What would make daily life easier? What is worrying? What would you miss? No forms, no pressure.</p></div></div></section><section aria-labelledby="pw-st-2" class="gp-ch gp-ch--flip" data-reveal=""><div class="wrap gp-ch__in"><figure class="gp-ch__media" data-reveal="zoom"><picture class="gp-ch__pic" style="--mf-ar:1.3347"><source sizes="(min-width: 1000px) 50vw, 100vw" srcset="{{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_480.webp 480w, {{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_768.webp 768w, {{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_1200.webp 1200w, {{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_1600.webp 1600w" type="image/webp"/><img alt="Living room with a fireplace and wide-plank floors" decoding="async" height="1918" loading="lazy" sizes="(min-width: 1000px) 50vw, 100vw" src="{{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_1200.webp" srcset="{{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_480.webp 480w, {{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_768.webp 768w, {{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_1200.webp 1200w, {{CDN}}/img/01_01M8T17WXGES4PSXWYET4SX2EF_1600.webp 1600w" style="background-color:#b9ada3;object-position:50% 50%" width="2560"/></picture></figure><div class="gp-ch__body"><p class="gp-ch__no">02</p><h2 class="gp-ch__title" id="pw-st-2">Your numbers</h2><p class="gp-ch__lede">A written valuation, an estimate of your net proceeds, and the tax questions to put to your advisors early.</p></div></div></section><section aria-label="No pressure. Just guidance when you need it." class="gp-bleed"><div aria-hidden="true" class="gp-bleed__media" data-parallax="0.08"><picture class="gp-bleed__pic" style="--mf-ar:1.491"><source sizes="100vw" srcset="{{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_480.webp 480w, {{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_768.webp 768w, {{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_1200.webp 1200w, {{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_1600.webp 1600w" type="image/webp"/><img alt="Shingled two-storey home with a wide drive at dusk" decoding="async" height="1717" loading="lazy" sizes="100vw" src="{{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_1200.webp" srcset="{{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_480.webp 480w, {{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_768.webp 768w, {{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_1200.webp 1200w, {{CDN}}/img/01_01M8T17WVFTZ9RNADDMSD6BKHB_1600.webp 1600w" style="background-color:#6a7172;object-position:50% 50%" width="2560"/></picture></div><div class="wrap gp-bleed__in"><p class="gp-bleed__line">No pressure. Just guidance when you need it.</p></div></section><section aria-labelledby="pw-st-3" class="gp-ch" data-reveal=""><div class="wrap gp-ch__in"><figure class="gp-ch__media" data-reveal="zoom"><picture class="gp-ch__pic" style="--mf-ar:1.7778"><source sizes="(min-width: 1000px) 50vw, 100vw" srcset="{{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_480.webp 480w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_768.webp 768w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1200.webp 1200w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1600.webp 1600w" type="image/webp"/><img alt="Dining room with a round table and garden windows" decoding="async" height="1440" loading="lazy" sizes="(min-width: 1000px) 50vw, 100vw" src="{{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1200.webp" srcset="{{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_480.webp 480w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_768.webp 768w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1200.webp 1200w, {{CDN}}/img/01_01M8T17WXVQW42VHDZMBHXR6MK_1600.webp 1600w" style="background-color:#96948b;object-position:50% 50%" width="2560"/></picture></figure><div class="gp-ch__body"><p class="gp-ch__no">03</p><h2 class="gp-ch__title" id="pw-st-3">A simple plan</h2><p class="gp-ch__lede">What to keep, give and sell; what to fix and what to leave; whether to sell first or buy first.</p></div></div></section><section aria-labelledby="pw-st-4" class="gp-ch gp-ch--flip" data-reveal=""><div class="wrap gp-ch__in"><figure class="gp-ch__media" data-reveal="zoom"><picture class="gp-ch__pic" style="--mf-ar:1.3333"><source sizes="(min-width: 1000px) 50vw, 100vw" srcset="{{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_480.webp 480w, {{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_768.webp 768w, {{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_1200.webp 1200w, {{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_1600.webp 1600w" type="image/webp"/><img alt="White kitchen with a wood island and woven pendants" decoding="async" height="1920" loading="lazy" sizes="(min-width: 1000px) 50vw, 100vw" src="{{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_1200.webp" srcset="{{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_480.webp 480w, {{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_768.webp 768w, {{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_1200.webp 1200w, {{CDN}}/img/01_01M8T17WY5H3WE3R4JJ7RVP437_1600.webp 1600w" style="background-color:#bfb3a8;object-position:50% 50%" width="2560"/></picture></figure><div class="gp-ch__body"><p class="gp-ch__no">04</p><h2 class="gp-ch__title" id="pw-st-4">The move</h2><p class="gp-ch__lede">The team in place, the home presented at its best, every document signed electronically, the family kept informed.</p></div></div></section><section aria-labelledby="pw-st-5" class="gp-ch" data-reveal=""><div class="wrap gp-ch__in"><figure class="gp-ch__media" data-reveal="zoom"><picture class="gp-ch__pic" style="--mf-ar:1.3271"><source sizes="(min-width: 1000px) 50vw, 100vw" srcset="{{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_480.webp 480w, {{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_768.webp 768w, {{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_1200.webp 1200w, {{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_1600.webp 1600w" type="image/webp"/><img alt="Primary bedroom opening to a balcony" decoding="async" height="1929" loading="lazy" sizes="(min-width: 1000px) 50vw, 100vw" src="{{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_1200.webp" srcset="{{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_480.webp 480w, {{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_768.webp 768w, {{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_1200.webp 1200w, {{CDN}}/img/01_01M8T17WYFKXJ0AF0XB05165QC_1600.webp 1600w" style="background-color:#b3afaa;object-position:50% 50%" width="2560"/></picture></figure><div class="gp-ch__body"><p class="gp-ch__no">05</p><h2 class="gp-ch__title" id="pw-st-5">Settling in</h2><p class="gp-ch__lede">A resource long after the keys change hands, for you and for anyone you know who needs the same help.</p></div></div></section><section aria-labelledby="mf-faq-title" class="mf-faq"><div class="wrap mf-faq__in"><div class="mf-faq__side" data-reveal=""><div class="shead"><div><p class="eyebrow">Questions</p><h2 class="section-title" id="mf-faq-title">What people <em>ask</em> Zach</h2></div></div><p class="mf-faq__count">8 answers, in plain words</p><a class="mf-faq__ask" href="/#contact"><span class="mf-faq__face"><picture style="--mf-ar:0.8001"><source sizes="56px" srcset="{{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_320.webp 320w, {{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_640.webp 640w, {{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_1024.webp 1024w, {{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_1333.webp 1333w" type="image/webp"/><img alt="Zach Pomer" decoding="async" height="1666" loading="lazy" sizes="56px" src="{{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_1024.webp" srcset="{{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_320.webp 320w, {{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_640.webp 640w, {{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_1024.webp 1024w, {{CDN}}/img/01_01M3T7GHAEWS8R6MJ0FZ0WKR81_1333.webp 1333w" style="background-color:#968980;object-position:48% 23%" width="1333"/></picture></span><span><small>Something else?</small>Ask Zach directly</span><svg aria-hidden="true" class="i i-arrow" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="20"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div><div class="mf-faq__list" data-faq="" data-stagger=""><details class="mf-faq__item" data-reveal="" open=""><summary class="mf-faq__q"><span class="mf-faq__n">01</span><span class="mf-faq__t">Can you work with my parents and me together?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">Yes, and that is how most of these moves go. The homeowner makes the decisions; Zach keeps the family informed and involved as much as the homeowner wants, including family who live far away.</p></div></div></details><details class="mf-faq__item" data-reveal=""><summary class="mf-faq__q"><span class="mf-faq__n">02</span><span class="mf-faq__t">My parents are not ready to sell. Is it too early to talk?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">No. The best plans are made two or three years ahead, while every option is still open. A first conversation commits you to nothing.</p></div></div></details><details class="mf-faq__item" data-reveal=""><summary class="mf-faq__q"><span class="mf-faq__n">03</span><span class="mf-faq__t">The home is in a trust. Can it still be sold?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">Yes. A trust or an estate can sell a home once the paperwork is in order. Zach will tell you what the escrow will ask for, and an estate planning or elder law attorney can confirm the documents.</p></div></div></details><details class="mf-faq__item" data-reveal=""><summary class="mf-faq__q"><span class="mf-faq__n">04</span><span class="mf-faq__t">Do we have to fix the house up first?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">Usually less than you fear. Clean, bright and well-kept matters; renovations rarely pay. When time or energy is short, selling as-is to a well-priced buyer pool is often the right call.</p></div></div></details><details class="mf-faq__item" data-reveal=""><summary class="mf-faq__q"><span class="mf-faq__n">05</span><span class="mf-faq__t">What about the belongings?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">Start early, one room at a time, and ask for help before you are tired. Zach can bring in a senior move manager, an organizer and an estate sale company so the family does not carry it alone.</p></div></div></details><details class="mf-faq__item" data-reveal=""><summary class="mf-faq__q"><span class="mf-faq__n">06</span><span class="mf-faq__t">Sell first or buy first?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">Both work, and there are options in between: a rent-back after closing, bridge financing, or a short stay while the next home is chosen without pressure. Zach maps each path with your numbers.</p></div></div></details><details class="mf-faq__item" data-reveal=""><summary class="mf-faq__q"><span class="mf-faq__n">07</span><span class="mf-faq__t">Will selling raise our property taxes?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">California lets homeowners 55 and over transfer their property tax base to a replacement home within rules that change. Ask the county assessor or a tax professional before deciding where to go; Zach will raise it early.</p></div></div></details><details class="mf-faq__item" data-reveal=""><summary class="mf-faq__q"><span class="mf-faq__n">08</span><span class="mf-faq__t">Which 55+ communities are near Palm Springs?</span><span aria-hidden="true" class="mf-faq__i"></span></summary><div class="mf-faq__a"><div class="mf-faq__ai"><p class="mf-faq__p">Several, each with its own feel, rules and fees. Zach can arrange visits and help compare what the fees cover. Ask for the list.</p></div></div></details></div></div></section><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can you work with my parents and me together?","acceptedAnswer":{"@type":"Answer","text":"Yes, and that is how most of these moves go. The homeowner makes the decisions; Zach keeps the family informed and involved as much as the homeowner wants, including family who live far away."}},{"@type":"Question","name":"My parents are not ready to sell. Is it too early to talk?","acceptedAnswer":{"@type":"Answer","text":"No. The best plans are made two or three years ahead, while every option is still open. A first conversation commits you to nothing."}},{"@type":"Question","name":"The home is in a trust. Can it still be sold?","acceptedAnswer":{"@type":"Answer","text":"Yes. A trust or an estate can sell a home once the paperwork is in order. Zach will tell you what the escrow will ask for, and an estate planning or elder law attorney can confirm the documents."}},{"@type":"Question","name":"Do we have to fix the house up first?","acceptedAnswer":{"@type":"Answer","text":"Usually less than you fear. Clean, bright and well-kept matters; renovations rarely pay. When time or energy is short, selling as-is to a well-priced buyer pool is often the right call."}},{"@type":"Question","name":"What about the belongings?","acceptedAnswer":{"@type":"Answer","text":"Start early, one room at a time, and ask for help before you are tired. Zach can bring in a senior move manager, an organizer and an estate sale company so the family does not carry it alone."}},{"@type":"Question","name":"Sell first or buy first?","acceptedAnswer":{"@type":"Answer","text":"Both work, and there are options in between: a rent-back after closing, bridge financing, or a short stay while the next home is chosen without pressure. Zach maps each path with your numbers."}},{"@type":"Question","name":"Will selling raise our property taxes?","acceptedAnswer":{"@type":"Answer","text":"California lets homeowners 55 and over transfer their property tax base to a replacement home within rules that change. Ask the county assessor or a tax professional before deciding where to go; Zach will raise it early."}},{"@type":"Question","name":"Which 55+ communities are near Palm Springs?","acceptedAnswer":{"@type":"Answer","text":"Several, each with its own feel, rules and fees. Zach can arrange visits and help compare what the fees cover. Ask for the list."}}]}</script><section aria-labelledby="pw-res-title" class="pw-res"><div class="wrap"><div class="shead"><div><p class="eyebrow">Resources</p><h2 class="section-title" id="pw-res-title">Zach’s <em>network</em></h2></div></div><p class="pw-res__lede">The people Zach brings in when they are needed, so nothing falls on you.</p><div class="pw-res__grid" data-stagger=""><div class="pw-res__group" data-reveal=""><h3>Organizing and the move</h3><ul role="list"><li>Senior move managers</li><li>Organizers and clean-out services</li><li>Estate sale companies</li><li>Movers and storage</li></ul></div><div class="pw-res__group" data-reveal=""><h3>The home</h3><ul role="list"><li>Handymen and painters</li><li>House cleaners</li><li>Junk removal</li><li>Staging</li></ul></div><div class="pw-res__group" data-reveal=""><h3>Money and paperwork</h3><ul role="list"><li>Tax professionals</li><li>Financial planners</li><li>Estate planning and elder law attorneys</li><li>Escrow and title</li></ul></div><div class="pw-res__group" data-reveal=""><h3>Where to next</h3><ul role="list"><li>Senior living advisors</li><li>55+ community contacts</li><li>Agents in other cities</li></ul></div></div></div></section><section aria-label="Track record" class="gp-proof gp-proof--figs"><div class="wrap gp-proof__in" data-reveal=""><p class="eyebrow eyebrow--c">Zach’s record</p><dl class="gp-proof__figs"><div><dd>$100M</dd><dt>Career Sales</dt></div><div><dd>50</dd><dt>Homes Sold</dt></div></dl></div></section><section aria-label="Get the free guide" class="pw-cta"><div class="wrap pw-cta__in" data-reveal=""><p class="eyebrow">Free, written for you</p><h2 class="pw-cta__title">Start with the <em>guide</em></h2><p class="pw-cta__lede">Everything on this page, in more depth, as a guide you can keep, print and pass on. No obligation.</p><a class="btn btn--solid gp-intro__cta" href="/seniors-palm-springs"><svg aria-hidden="true" class="i i-download" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="20"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Get the free guide</a></div></section><section aria-label="Next steps" class="gp-next"><div class="wrap"><ul class="gp-next__in" role="list"><li class="gp-next__item" data-reveal=""><a class="gp-next__card" href="/home-value"><span class="gp-next__pic"><picture style="--mf-ar:1.4997"><source sizes="(min-width: 700px) 45vw, 92vw" srcset="{{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_480.webp 480w, {{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_768.webp 768w, {{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_1200.webp 1200w, {{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_1600.webp 1600w" type="image/webp"/><img alt="Garage doors and the drive beside a hedge" decoding="async" height="1707" loading="lazy" sizes="(min-width: 700px) 45vw, 92vw" src="{{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_1200.webp" srcset="{{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_480.webp 480w, {{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_768.webp 768w, {{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_1200.webp 1200w, {{CDN}}/img/01_01M8T17WZFM2KQ18VRJWPZX8E9_1600.webp 1600w" style="background-color:#818a86;object-position:50% 50%" width="2560"/></picture></span><span class="gp-next__t">What is my home worth?<svg aria-hidden="true" class="i i-arrow" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="20"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="gp-next__line">Tell Zach about your home and get a price opinion.</span></a></li><li class="gp-next__item" data-reveal=""><a class="gp-next__card" href="/contact"><span class="gp-next__pic"><picture style="--mf-ar:0.6667"><source sizes="(min-width: 700px) 45vw, 92vw" srcset="{{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_480.webp 480w, {{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_768.webp 768w, {{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_1200.webp 1200w, {{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_1600.webp 1600w" type="image/webp"/><img alt="Woven pendants over the kitchen island" decoding="async" height="3600" loading="lazy" sizes="(min-width: 700px) 45vw, 92vw" src="{{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_1200.webp" srcset="{{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_480.webp 480w, {{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_768.webp 768w, {{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_1200.webp 1200w, {{CDN}}/img/01_01M8T17WZTYQQWP19NBSMEW1W4_1600.webp 1600w" style="background-color:#ada599;object-position:50% 50%" width="2400"/></picture></span><span class="gp-next__t">Talk to Zach<svg aria-hidden="true" class="i i-arrow" fill="none" focusable="false" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="20"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><span class="gp-next__line">A conversation about where you are and what comes next.</span></a></li></ul></div></section>
