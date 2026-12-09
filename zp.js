@@ -355,9 +355,9 @@
     picks.forEach(function (sel) { var a = side && $(sel, side); if (a) { a.classList.add('zpd-act'); acts.appendChild(a); } });
     if (thumbs && acts.children.length) thumbs.parentNode.insertBefore(acts, thumbs.nextSibling);
     // the agent, larger, under the details
-    var card = side && $('.listing-small', side);
-    if (card) {
-      var img = $('.lazy-img', card), name = $('h3', card), role = $('.listing-small-content > span', card), tel = $('a[href^="tel:"]', card), prof = $('h3 a', card);
+    var agentCard = side && $('.listing-small', side);
+    if (agentCard) {
+      var img = $('.lazy-img', agentCard), name = $('h3', agentCard), role = $('.listing-small-content > span', agentCard), tel = $('a[href^="tel:"]', agentCard), prof = $('h3 a', agentCard);
       var agent = zpBlock('zpd-agent', '<div class="zpd-agent__in"><div class="zpd-agent__img">' +
         (img ? '<img src="' + esc(img.getAttribute('data-src')) + '" alt="' + esc(name ? name.textContent.trim() : '') + '" loading="lazy">' : '') +
         '</div><div class="zpd-agent__txt"><p class="lab">Your agent</p><p class="zpd-agent__n">' + esc(name ? name.textContent.trim() : '') + '</p>' +
@@ -545,7 +545,8 @@
       var img = im ? (im.getAttribute('data-src') || ((im.getAttribute('style') || '').match(/url\(['"]?([^'")]+)/) || [])[1] || '') : '';
       var mob = $('.mobile-listing-address', b), street = '', city = '';
       if (mob) { var parts = mob.textContent.trim().split(','); street = parts.shift().trim(); city = parts.join(',').replace(/\s+/g, ' ').trim(); }
-      if (!street) { var ad = $('.listing-box-address', b); street = ad ? ad.textContent.trim() : ''; }
+      if (!street) { var ad = $('.address-line', b) || $('.listing-box-address', b); street = ad ? ad.textContent.trim() : ''; }
+      if (!city) { var lc = $('.location-line', b); city = lc ? lc.textContent.replace(/\s+/g, ' ').trim() : ''; }
       var spec = { type: '', size: '', beds: '', baths: '' };
       $$('dt', b).forEach(function (dt) {
         var k = dt.textContent.trim().toLowerCase(), dd = dt.nextElementSibling;
