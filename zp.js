@@ -205,6 +205,8 @@
       document.title = pg.community ? pg.community + ' | Community guide | Zach Pomer' : (pg.key === 'home' ? TITLES.home : TITLES[pg.key] + ' | Zach Pomer');
       if (NOT_FOUND && history.replaceState) history.replaceState(null, '', location.href);
       wire(root);
+      var qf = $('.qs__form', root);
+      if (qf) qf.insertAdjacentHTML('afterend', '<div class="zpx-qsfind"><p class="lab">Or search by address</p>' + findForm('Street address, ZIP or MLS#') + '</div>');
       live(root, pg);
       window.scrollTo(0, 0);
       return runScripts();
@@ -233,9 +235,122 @@
         if (f && f.parentNode === wrap) wrap.insertBefore(foot, f); else wrap.appendChild(foot);
       }
       document.body.classList.add('is-scrolled-solid');
+      try { enhanceBT(head); } catch (e) { console.warn('[zp] enhance', e); }
       wire(head);
       return runScripts();
     }).then(done);
+  }
+
+  /* ------------------------------------------------------------ BoldTrail's own pages, dressed in the design
+     BoldTrail's elements are moved, never rebuilt, so their own scripts (save, showing requests, alerts) keep working. */
+  function zpBlock(cls, inner) {
+    var el = document.createElement('div');
+    el.className = 'zp-root ss-root zpx ' + cls;
+    el.innerHTML = inner;
+    return el;
+  }
+  function findForm(ph) {
+    return '<form class="zpx-find" role="search" action="/index.php" method="get"><input type="hidden" name="advanced" value="1">' +
+      '<input type="hidden" name="rtype" value="map"><label class="zpx-find__l"><span class="sr">Search</span>' +
+      '<input class="zpx-find__i" type="search" name="area_keyword" placeholder="' + esc(ph || 'Address, city, ZIP or MLS#') + '" autocomplete="off" required></label>' +
+      '<button class="zpx-find__b" type="submit">Search</button></form>';
+  }
+  function enhanceBT(head) {
+    var b = document.body;
+    if ($('#listing-grid-rows') && !$('#listings-map')) { b.classList.add('zp-results'); enhanceResults(); }
+    else if ($('#listings-map')) { b.classList.add('zp-mapsearch'); enhanceMap(); }
+    else if ($('.main-wrapper.details-page')) { b.classList.add('zp-detail'); enhanceDetail(); }
+    else if ($('.main-wrapper.login')) { b.classList.add('zp-login'); enhanceLogin(); }
+  }
+  function enhanceResults() {
+    var title = $('.main-wrapper .content-title');
+    var n = title && $('.results-count', title);
+    var strongs = title ? $$('h5 > strong', title) : [];
+    var where = strongs[1] ? strongs[1].textContent.trim() : '';
+    var types = strongs[2] ? strongs[2].textContent.replace(/\s+/g, ' ').trim() : '';
+    var count = n ? n.textContent.trim() : '';
+    var head = title ? $('h5', title).textContent.replace(/\s+/g, ' ').trim() : '';
+    var one = count === '1';
+    var heading = count && where && strongs.length >= 3 ? esc(count) + (one ? ' home' : ' homes') + ' in <em>' + esc(where) + '</em>'
+      : count && where ? esc(count) + (one ? ' result' : ' results') + ' for <em>' + esc(where.toLowerCase()) + '</em>' : esc(head || 'Homes for sale');
+    var band = zpBlock('zpx-band', '<div class="wrap"><p class="lab">Property search</p><h1 class="zpx-t">' + heading + '</h1>' +
+      (types ? '<p class="zpx-sub">' + esc(types) + '</p>' : '') + findForm() + '<div class="zpx-acts"></div></div>');
+    var acts = $('.zpx-acts', band);
+    if (title) $$('a.btn, button.saveSearchButton', title).forEach(function (x) { x.className = 'zpx-btn ' + (x.classList.contains('saveSearchButton') ? 'saveSearchButton' : ''); acts.appendChild(x); });
+    var mw = $('.main-wrapper');
+    mw.parentNode.insertBefore(band, mw);
+    // the sidebar: its links become one row of tiles, its averages a row of figures
+    var side = $('.inner-main-content .col-lg-3');
+    if (side) {
+      var hs = $$('h5', side);
+      var links = $$('.nav-pills a.nav-link', side);
+      var area = zpBlock('zpx-area tone-light', '<div class="wrap">' +
+        (links.length ? '<p class="lab">' + esc(hs[0] ? hs[0].textContent.trim() : 'All listings') + '</p><nav class="zpx-links" aria-label="Listing filters"></nav>' : '') +
+        '<dl class="zpx-kpis"></dl></div>');
+      var nav = $('.zpx-links', area);
+      links.forEach(function (a) {
+        var t = a.textContent.replace(/\s+/g, ' ').trim(), m = t.match(/^(.*?):\s*([\d,]+)$/);
+        a.className = 'zpx-link' + (a.closest('.market-report-link') ? ' market-report-link' : '');
+        a.innerHTML = m ? '<b>' + esc(m[2]) + '</b><span>' + esc(m[1]) + '</span>' : '<b aria-hidden="true">→</b><span>' + esc(t) + '</span>';
+        nav.appendChild(a);
+      });
+      var dl = $('.zpx-kpis', area);
+      $$('.col-avg-text', side).forEach(function (p) {
+        var t = p.textContent.replace(/\s+/g, ' ').trim();
+        var m = t.match(/^Average (.*?) in (.*?):\s*(\S+)\s*County Average:\s*(\S+)/i);
+        if (!m) return;
+        var lab = m[1].replace('per/ft2', 'per sq ft').replace(/^Walkscore$/i, 'Walk Score');
+        dl.insertAdjacentHTML('beforeend', '<div><dt>' + esc(m[2]) + ' · average ' + esc(lab.toLowerCase()) + '</dt><dd>' + esc(m[3]) + '</dd><dd class="zpx-cmp">County ' + esc(m[4]) + '</dd></div>');
+      });
+      if (!dl.children.length) dl.remove();
+      var listings = $('.inner-main-content');
+      listings.parentNode.insertBefore(area, listings);
+      side.remove();
+    }
+  }
+  function enhanceMap() {
+    var col = $('#scrolling-column');
+    if (!col) return;
+    var bar = zpBlock('zpx-mapfind', findForm());
+    col.insertBefore(bar, col.firstChild);
+  }
+  function enhanceDetail() {
+    var detail = $('.listing-detail');
+    if (!detail) return;
+    var side = detail.parentNode && $$(':scope > .col-lg-3', detail.parentNode)[0];
+    var thumbs = $('#owl-thumbs', detail) || $('.gallery', detail);
+    // Save, Ask, Showing, Alerts under the photos
+    var picks = ['a.saveListing', 'a.ask-question', 'a.showing-request', '#email_alerts_login'];
+    var acts = zpBlock('zpd-acts', '');
+    picks.forEach(function (sel) { var a = side && $(sel, side); if (a) { a.classList.add('zpd-act'); acts.appendChild(a); } });
+    if (thumbs && acts.children.length) thumbs.parentNode.insertBefore(acts, thumbs.nextSibling);
+    // the agent, larger, under the details
+    var card = side && $('.listing-small', side);
+    if (card) {
+      var img = $('.lazy-img', card), name = $('h3', card), role = $('.listing-small-content > span', card), tel = $('a[href^="tel:"]', card), prof = $('h3 a', card);
+      var agent = zpBlock('zpd-agent', '<div class="zpd-agent__in"><div class="zpd-agent__img">' +
+        (img ? '<img src="' + esc(img.getAttribute('data-src')) + '" alt="' + esc(name ? name.textContent.trim() : '') + '" loading="lazy">' : '') +
+        '</div><div class="zpd-agent__txt"><p class="lab">Your agent</p><p class="zpd-agent__n">' + esc(name ? name.textContent.trim() : '') + '</p>' +
+        (role ? '<p class="zpd-agent__r">' + esc(role.textContent.trim()) + '</p>' : '') +
+        (tel ? '<p class="zpd-agent__c"><a href="' + esc(tel.getAttribute('href')) + '">' + esc(tel.textContent.trim()) + '</a></p>' : '') +
+        '<p class="zpd-agent__go"><button type="button" class="bt zpd-ask">Ask a question</button>' + (prof ? '<a class="lnk" href="' + esc(prof.getAttribute('href')) + '">Agent profile</a>' : '') + '</p></div></div>');
+      var ask = $('.zpd-ask', agent);
+      ask.addEventListener('click', function () { var q = $('a.ask-question'); if (q) q.click(); });
+      var desc = $('.col-lg-7.overview', detail);
+      var row = desc ? desc.closest('.row') : null;
+      if (row && row.parentNode === detail) detail.insertBefore(agent, row.nextSibling); else detail.appendChild(agent);
+    }
+    if (side) side.style.display = 'none';
+    detail.classList.add('zpd-full');
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 800);
+  }
+  function enhanceLogin() {
+    var box = $('#login .container');
+    if (!box) return;
+    var intro = zpBlock('zpl-intro', '<div class="wrap"><p class="lab">My account</p><h1 class="zpx-t">Your search, <em>saved</em></h1>' +
+      '<p class="zpx-sub">Save homes and searches, and get new listings by email as soon as they come up.</p></div>');
+    box.parentNode.insertBefore(intro, box);
   }
 
   /* ------------------------------------------------------------ forms and search */
