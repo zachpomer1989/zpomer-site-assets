@@ -11,12 +11,28 @@
   var BROKERAGE = 'Equity Union';     // shown when the agent has no listings of their own
   var PHONE = '818.380.5208';         // the agent's number, shown in place of the one on their BoldTrail profile
   var OLD_PHONES = ['7608237388'];    // BoldTrail profile numbers to replace on BoldTrail's own pages
-  var AREAS = ['Westlake Village', 'Calabasas', 'Woodland Hills', 'Tarzana', 'Encino', 'Sherman Oaks'];
+  var FULL_NAME = 'Zach Pomer';
   var REGION = 'San Fernando Valley';
-  var AREA_KEYS = AREAS.map(function (a) { return 'city:' + a; });
+  // The agent's IQ website (Equity Union IQ / New Standard Studio): every page is read from it, so profile changes
+  // (communities, awards, biography, headline, sections, pages) show here. The bundled pages are the fallback.
+  var FEED = 'https://iq.equityunion.com/_mf/site-feed?host=' + encodeURIComponent(location.hostname) + '&path=';
+  var FEED_WAIT = 4000;
+  // The agent's communities: as last read from IQ (kept in this browser), else as built.
+  var COMMS = [['westlake-village', 'Westlake Village'], ['calabasas', 'Calabasas'], ['woodland-hills', 'Woodland Hills'], ['tarzana', 'Tarzana'], ['encino', 'Encino'], ['sherman-oaks', 'Sherman Oaks']]
+    .map(function (c) { return { slug: c[0], name: c[1] }; });
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('zp-iq:' + k) || 'null'); localStorage.setItem('zp-iq:' + k, JSON.stringify(v)); } catch (e) { return null; } }
+  var AREAS, AREA_KEYS, SEARCH, GRID, COMMUNITY_SLUGS;
   function areaQS(keys) { return keys.map(function (k) { return 'areas[]=' + encodeURIComponent(k).replace(/%20/g, '+'); }).join('&'); }
-  var SEARCH = '/index.php?advanced=1&rtype=map&' + areaQS(AREA_KEYS);
-  var GRID = SEARCH.replace('rtype=map', 'rtype=grid');
+  function setAreas(list) {
+    if (list && list.length) COMMS = list;
+    AREAS = COMMS.map(function (c) { return c.name; });
+    AREA_KEYS = AREAS.map(function (a) { return 'city:' + a; });
+    SEARCH = '/index.php?advanced=1&rtype=map&' + areaQS(AREA_KEYS);
+    GRID = SEARCH.replace('rtype=map', 'rtype=grid');
+    COMMUNITY_SLUGS = {};
+    COMMS.forEach(function (c) { COMMUNITY_SLUGS[c.slug] = c.name; });
+  }
+  setAreas(store('areas'));
   var FAILSAFE = setTimeout(function () { html.classList.add('zp-failsafe'); }, 6000);
 
   /* ------------------------------------------------------------ routing */
@@ -25,7 +41,6 @@
     '/home-value': 'home-valuation', '/open-houses': 'open-houses', '/listing-alerts': 'listing-alerts', '/market-insights': 'market-report',
     '/mortgage-calculator': 'mortgage-calculator', '/55-plus': '55-plus', '/featured-listings': 'featured-listings'
   };
-  var COMMUNITIES = { 'westlake-village': 1, calabasas: 1, 'woodland-hills': 1, tarzana: 1, encino: 1, 'sherman-oaks': 1 };
   var TITLES = {
     home: 'Zach Pomer | San Fernando Valley Real Estate', about: 'About Zach', buying: 'Buying a home', selling: 'Selling your home',
     contact: 'Contact', communities: 'Communities', 'home-valuation': 'What is your home worth?', 'open-houses': 'Open houses',
@@ -39,10 +54,10 @@
 
   var path = decodeURIComponent(location.pathname).replace(/\/+$/, '').toLowerCase() || '/';
   // BoldTrail serves custom pages at /resources/<slug> (200); a bare /<slug> is its 404 page, so send it on
-  var COMMUNITY_SLUGS = { 'westlake-village': 1, calabasas: 1, 'woodland-hills': 1, tarzana: 1, encino: 1, 'sherman-oaks': 1 };
-  var oldGuide = path.match(/^\/communities\/([a-z-]+)$/);
-  if (oldGuide && COMMUNITY_SLUGS[oldGuide[1]]) { location.replace('/resources/' + oldGuide[1] + location.hash); return; }
+  var oldGuide = path.match(/^\/communities\/([a-z0-9-]+)$/);
+  if (oldGuide) { location.replace('/resources/' + oldGuide[1] + location.hash); return; }
   if ((PAGES[path] || COMMUNITY_SLUGS[path.slice(1)]) && path !== '/' && !/^\/resources\//.test(path)) { location.replace('/resources' + path + location.search + location.hash); return; }
+  var IN_RESOURCES = /^\/resources\//.test(path);
   path = path.replace(/^\/resources(?=\/)/, '');
   var bodyId = document.body ? document.body.id : '';
   if (path === '/index.php' && bodyId === 'home-bodycontent' && !location.search) path = '/';
@@ -166,7 +181,9 @@
   function resolvePage() {
     if (PAGES[path]) return { key: PAGES[path] };
     var slug = path.slice(1);
-    if (COMMUNITIES[slug]) return { key: 'communities__' + slug, community: titleCase(slug) };
+    if (COMMUNITY_SLUGS[slug]) return { key: 'communities__' + slug, community: COMMUNITY_SLUGS[slug] };
+    // a community added in IQ since this browser last looked: IQ decides whether it exists
+    if (IN_RESOURCES && /^[a-z0-9-]{2,60}$/.test(slug)) return { key: 'communities__' + slug, community: titleCase(slug), maybe: true };
     return null;
   }
 
@@ -175,8 +192,9 @@
     isolate();
     setTimeout(isolate, 1500); window.addEventListener('load', function () { isolate(); setTimeout(isolate, 2500); });
     var pg = resolvePage();
+    var fromIQ = pg ? iqPage(pg.key) : null;
     Promise.all([swapThemeSheets(), cssReady]).then(function () {
-      return pg ? render(pg) : chromeOnly();
+      return pg ? render(pg, fromIQ) : chromeOnly();
     }).catch(function (e) { console.error('[zp]', e); done(); });
   }
 
@@ -198,8 +216,44 @@
       .catch(function (e) { console.warn('[zp] scripts', e); });
   }
 
-  function render(pg) {
-    return Promise.all([tpl('_shell'), tpl(pg.key)]).then(function (t) {
+  /* ------------------------------------------------------------ the page from IQ
+     Resolves to {main, shell, communities, title} or null (no answer in FEED_WAIT, or no such page). */
+  function iqPath(key) { return key === 'home' ? '/' : key.indexOf('communities__') === 0 ? '/communities/' + key.slice(13) + '/' : '/' + key + '/'; }
+  function iqPage(key) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, FEED_WAIT);
+    var lib = loadJS(CDN + '/iq.js');
+    var mk = key.indexOf('communities__') === 0 ? tpl('communities__encino').then(function (t) { var m = t.match(/<section[^>]*gd__mk[\s\S]*?<\/section>/); return m ? m[0] : ''; }).catch(function () { return ''; }) : Promise.resolve('');
+    var res = fetch(FEED + encodeURIComponent(iqPath(key)), { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('feed ' + r.status); return r.json(); });
+    return Promise.all([res, lib, mk]).then(function (x) {
+      clearTimeout(timer);
+      var doc = new DOMParser().parseFromString(x[0].html, 'text/html');
+      var out = window.ZPIQ.prepare(doc, { key: key, name: FULL_NAME, first: AGENT, region: REGION, mkTemplate: x[2], mkTemplateName: 'Encino' });
+      if (!out || !out.main) return null;
+      if (out.communities.length) { store('areas', out.communities); setAreas(out.communities); }
+      if (out.shell) store('shell', { t: Date.now(), html: out.shell });
+      return out;
+    }).catch(function (e) { clearTimeout(timer); console.warn('[zp] IQ', e && e.message); return null; });
+  }
+
+  function render(pg, fromIQ) {
+    return Promise.resolve(fromIQ).then(function (iq) {
+      if (!iq && pg.maybe) return null; // not a community after all: BoldTrail's own page
+      if (iq) {
+        var gd = /data-zp-community="([^"]*)"/.exec(iq.main);
+        if (gd && pg.community) pg.community = gd[1].replace(/&amp;/g, '&');
+        return [iq.shell ? Promise.resolve(iq.shell) : tpl('_shell'), iq.main];
+      }
+      return [tpl('_shell'), tpl(pg.key)];
+    }).then(function (src) {
+      if (!src) return chromeOnly();
+      return Promise.all(src).then(function (t) { return paint(pg, t); });
+    });
+  }
+
+  function paint(pg, t) {
+    return Promise.resolve(t).then(function (t) {
       siteClasses();
       document.body.classList.add('zp-page');
       var root = makeRoot();
@@ -219,7 +273,10 @@
   }
 
   function chromeOnly() {
-    return tpl('_shell').then(function (shell) {
+    // the menu as IQ last drew it (so a new community is in it on BoldTrail's own pages too); refreshed now and then
+    var kept = store('shell');
+    if (!kept || Date.now() - kept.t > 10 * 60 * 1000) setTimeout(function () { iqPage('home'); }, 2500);
+    return (kept && kept.html ? Promise.resolve(kept.html) : tpl('_shell')).then(function (shell) {
       siteClasses();
       document.body.classList.add('zp-chrome');
       var parts = shell.split('<!--MAIN-->');
