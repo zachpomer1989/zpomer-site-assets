@@ -15,7 +15,7 @@
   var REGION = 'San Fernando Valley';
   // The agent's IQ website (Equity Union IQ / New Standard Studio): every page is read from it, so profile changes
   // (communities, awards, biography, headline, sections, pages) show here. The bundled pages are the fallback.
-  var FEED = 'https://iq.equityunion.com/_mf/site-feed?host=' + encodeURIComponent(location.hostname) + '&path=';
+  var FEED = 'https://iq.equityunion.com/_mf/site-feed?template=luxury-01&host=' + encodeURIComponent(location.hostname) + '&path=';
   var FEED_WAIT = 4000;
   // The agent's communities: as last read from IQ (kept in this browser), else as built.
   var COMMS = [['westlake-village', 'Westlake Village'], ['calabasas', 'Calabasas'], ['woodland-hills', 'Woodland Hills'], ['tarzana', 'Tarzana'], ['encino', 'Encino'], ['sherman-oaks', 'Sherman Oaks']]
