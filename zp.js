@@ -223,13 +223,15 @@
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, FEED_WAIT);
     var lib = loadJS(CDN + '/iq.js');
-    var mk = key.indexOf('communities__') === 0 ? tpl('communities__encino').then(function (t) { var m = t.match(/<section[^>]*gd__mk[\s\S]*?<\/section>/); return m ? m[0] : ''; }).catch(function () { return ''; }) : Promise.resolve('');
+    var tplKey = key.indexOf('communities__') === 0 ? 'communities__encino' : key === 'home' ? 'home' : null;
+    var tplRe = key === 'home' ? /<section[^>]*class="ox[\s"][\s\S]*?<\/section>/ : /<section[^>]*gd__mk[\s\S]*?<\/section>/;
+    var mk = tplKey ? tpl(tplKey).then(function (t) { var m = t.match(tplRe); return m ? m[0] : ''; }).catch(function () { return ''; }) : Promise.resolve('');
     var res = fetch(FEED + encodeURIComponent(iqPath(key)), { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('feed ' + r.status); return r.json(); });
     return Promise.all([res, lib, mk]).then(function (x) {
       clearTimeout(timer);
       var doc = new DOMParser().parseFromString(x[0].html, 'text/html');
-      var out = window.ZPIQ.prepare(doc, { key: key, name: FULL_NAME, first: AGENT, region: REGION, mkTemplate: x[2], mkTemplateName: 'Encino' });
+      var out = window.ZPIQ.prepare(doc, { key: key, name: FULL_NAME, first: AGENT, region: REGION, mkTemplate: key === 'home' ? '' : x[2], mkTemplateName: 'Encino', offeringsTemplate: key === 'home' ? x[2] : '' });
       if (!out || !out.main) return null;
       if (out.communities.length) { store('areas', out.communities); setAreas(out.communities); }
       if (out.shell) store('shell', { t: Date.now(), html: out.shell });

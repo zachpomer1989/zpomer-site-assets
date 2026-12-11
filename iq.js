@@ -47,6 +47,9 @@
       if (!h) return h;
       h = h.replace(/&amp;/g, '&');
       if (LINKS[h]) return pageUrl(LINKS[h]);
+      var cq = h.match(/^\/properties\/?[?&]city=([^&#]+)/);
+      if (cq) return '/index.php?advanced=1&rtype=grid&areas[]=city:' + decodeURIComponent(cq[1].replace(/\+/g, ' ')).replace(/ /g, '+');
+      if (/^\/properties\/?(\?|$)/.test(h)) return search;
       if (h.indexOf('/properties/&city=') === 0) return '/index.php?advanced=1&rtype=grid&areas[]=city:' + h.split('=').slice(1).join('=').replace(/ /g, '+');
       if (h.charAt(0) === '/' && h.charAt(1) !== '/' && h !== '/' && h.indexOf('?') < 0 && h.indexOf('#') < 0) return pageUrl(h.replace(/\/+$/, ''));
       return h;
@@ -146,6 +149,12 @@
     });
     dropCounts(main);
     var ox = $('section.ox', main);
+    if (!ox && o.offeringsTemplate) {
+      // IQ shows "Current offerings" only for property websites it hosts; this site fills it from BoldTrail, so it stays
+      var t = doc.createElement('div'); t.innerHTML = o.offeringsTemplate;
+      var at = $('section.fx', main) || $('section.cx', main);
+      if (t.firstElementChild && at) { at.parentNode.insertBefore(t.firstElementChild, at); ox = $('section.ox', main); }
+    }
     if (ox) {
       ox.setAttribute('data-zp-offerings', '');
       var lab = $('header .lab', ox);
