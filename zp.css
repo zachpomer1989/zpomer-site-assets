@@ -145,4 +145,4 @@ body.zp-detail .call-to-action-small{display:none!important}
 
 /* Carousels (cards under "The guides", property strips): the drag script switches links off on every mouse press,
    so a plain click never reached the card. Links stay on; a real drag is still stopped by the script's own click guard. */
-.zp-root .cx__track.is-drag a,.zp-root .slider__track.is-drag a,.zp-root .pd__strip.is-drag a{pointer-events:auto}
+.zp-root .cx__track.is-drag a,.zp-root .slider__track.is-drag a,.zp-root .pd__strip.is-drag a{pointer-events:auto!important}
