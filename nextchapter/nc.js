@@ -15,8 +15,8 @@
   var FEED = 'https://iq.equityunion.com/_mf/site-feed?template=' + TEMPLATE + '&host=' + encodeURIComponent(location.hostname) + '&path=';
   var FEED_WAIT = 4500;
   // Property search opens on every Equity Union listing (BoldTrail's "Our Listings"), not just the team's own
-  var SEARCH = '/index.php?advanced=1&rtype=map&showagency=1';
-  var GRID = '/index.php?advanced=1&rtype=grid&showagency=1';
+  var SEARCH = '/index.php?rtype=map&showagency=1';
+  var GRID = '/index.php?rtype=grid&showagency=1';  // advanced=1 would drop showagency
   var TEAM = 'Next Chapter Real Estate';
 
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('nc-iq:' + k) || 'null'); localStorage.setItem('nc-iq:' + k, JSON.stringify(v)); } catch (e) { return null; } }
@@ -355,7 +355,7 @@
     var sec = grid.closest('section');
     var lede = sec && $('.hz-lede', sec);
     if (lede) lede.textContent = 'Homes for sale from Equity Union, the brokerage behind ' + TEAM + ', straight from the MLS.';
-    fetch(GRID + '&sortby=' + encodeURIComponent('listings.price DESC'), { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(parseResults).then(function (list) {
+    fetch(GRID, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(parseResults).then(function (list) {
       if (!list.length) { if (sec) sec.hidden = true; return; }
       grid.innerHTML = list.slice(0, 6).map(card).join('');
       grid.classList.add('is-in');
