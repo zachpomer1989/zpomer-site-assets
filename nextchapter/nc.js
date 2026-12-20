@@ -202,6 +202,11 @@
       }
       f.removeAttribute('data-account-preview');
     });
+    // the type list: every kind of home the MLS search answers (IQ lists only the types in its sample feed)
+    $$('select[name="type"]', scope).forEach(function (sel) {
+      sel.innerHTML = '<option value="">Any type</option><option value="single-family">Single family home</option>' +
+        '<option value="condo-townhome">Condo / townhome</option><option value="multi-family">Multi-family</option><option value="land">Land</option>';
+    });
     // the hero's place list: the team's own communities only (IQ's defaults fill it when none are set)
     $$('select[name="city"]', scope).forEach(function (sel) {
       $$('option', sel).forEach(function (o) { var v = o.value || ''; if (v && !COMMS.some(function (c) { return c.name === v; })) remove(o); });
@@ -415,6 +420,8 @@
     if (v('city')) u += '&' + cityQS(v('city'));
     if (v('type') === 'single-family') u += '&types[]=1';
     else if (v('type') === 'condo-townhome') u += '&types[]=2&types[]=31';
+    else if (v('type') === 'multi-family') u += '&types[]=3';
+    else if (v('type') === 'land') u += '&types[]=5';
     if (v('max')) u += '&max=' + encodeURIComponent(v('max'));
     if (v('beds')) u += '&beds=' + encodeURIComponent(v('beds'));
     return u ? '/index.php?advanced=1&rtype=map' + u : SEARCH;

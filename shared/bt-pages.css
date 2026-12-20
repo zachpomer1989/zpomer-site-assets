@@ -63,8 +63,8 @@ body.btp-mapsearch .btn-primary{background:var(--btp-accent)!important;border-co
 body.btp-detail .details-page .container.p-t-2,body.btp-detail .details-page .container.m-b-3{max-width:1440px!important;width:auto!important;margin:0 auto!important;padding-left:var(--btp-gut)!important;padding-right:var(--btp-gut)!important}
 body.btp-detail .details-page .container.p-t-2{padding-top:calc(var(--zp-head,88px) + 28px)!important}
 body.btp-detail .listing-detail.btp-full{flex:0 0 100%!important;max-width:100%!important;width:100%!important}
-body.btp-detail .listing-detail,body.btp-detail .listing-detail *:not(.fa):not([class*=icon]){font-family:var(--btp-sans)!important}
-body.btp-detail .listing-detail h2,body.btp-detail .listing-detail h3,body.btp-detail .listing-detail h5{font-family:var(--btp-head)!important;font-weight:400!important;text-transform:var(--btp-head-case);color:var(--btp-accent)!important;letter-spacing:0}
+body.btp-detail .listing-detail,body.btp-detail .listing-detail *:not(.fa):not([class*=icon]):not(:where(.zp-root,.zp-root *)){font-family:var(--btp-sans)!important}
+body.btp-detail .listing-detail :is(h2,h3,h5):not(:where(.zp-root *)){font-family:var(--btp-head)!important;font-weight:400!important;text-transform:var(--btp-head-case);color:var(--btp-accent)!important;letter-spacing:0}
 body.btp-detail .listing-detail h2{font-size:clamp(24px,2.2vw,34px)!important;margin:48px 0 18px!important}
 body.btp-detail .listing-detail .table{font-size:15px}
 body.btp-detail .listing-detail .table td,body.btp-detail .listing-detail .table th{border-color:var(--btp-line)!important;padding:12px 8px!important}
@@ -103,3 +103,6 @@ body.btp-login #login label{font-size:11px!important;letter-spacing:.2em!importa
 body.btp-login #login input[type=text],body.btp-login #login input[type=email],body.btp-login #login input[type=tel],body.btp-login #login input[type=password]{height:52px!important;border:1px solid var(--btp-line)!important;border-radius:0!important;box-shadow:none!important;padding:0 14px!important;font-size:17px!important}
 body.btp-login #login .btn{border-radius:0!important;min-height:52px;padding:0 30px!important;font-size:12px!important;letter-spacing:.22em!important;text-transform:uppercase;box-shadow:none!important}
 body.btp-login #login .btn-primary,body.btp-login #login button[type=submit]{background:var(--btp-accent)!important;border-color:var(--btp-accent)!important;color:var(--btp-on-accent)!important}
+/* the listing's own words at a reading size */
+body.btp-detail .listing-detail .overview,body.btp-detail .listing-detail .overview p,body.btp-detail .listing-detail .overview div{color:var(--btp-ink)!important;font-size:16px!important;line-height:1.75!important}
+body.btp-detail .listing-detail .table,body.btp-detail .listing-detail .table td{color:var(--btp-ink)!important}
