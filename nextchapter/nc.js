@@ -205,6 +205,12 @@
     });
   }
   function stripSamples(scope) {
+    // IQ fills the search menu with sample places until the team adds communities: keep only the team's own
+    $$('a[href*="/properties/?city="], a[href*="/properties?city="]', scope).forEach(function (a) {
+      var m = (a.getAttribute('href') || '').match(/city=([^&#]+)/);
+      var c = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+      if (c && !COMMS.some(function (x) { return x.name === c; })) remove(a.closest('li') || a);
+    });
     $$('[data-id^="SMP"]', scope).forEach(remove);
     $$('a[href*="/property/SMP"]', scope).forEach(function (a) { remove(a.closest('li') || a); });
     $$('.sample-note', scope).forEach(remove);
