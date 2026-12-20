@@ -23,6 +23,7 @@ function rootish(compound) {
   const h = [], b = [];
   for (const n of compound) {
     if (n.type === 'tag' && n.value === 'html') continue;
+    if (n.type === 'attribute' && compound.some((x) => x.type === 'tag' && x.value === 'html')) continue; // html[class]: the real <html>
     if (n.type === 'tag' && n.value === 'body') { b.push(''); continue; }
     if (n.type === 'pseudo' && n.value === ':root') continue;
     if (n.type === 'class' && HTMLC.has(n.value)) { h.push(n.value); continue; }
