@@ -70,6 +70,7 @@
   }
   var cssReady = Promise.all([loadCSS(CDN + '/nc.css'), loadCSS(CDN + '/site.css')]);
   loadCSS('https://use.typekit.net/nbp2ypd.css');
+  loadCSS('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&display=swap');
 
   /* ------------------------------------------------------------ keep BoldTrail's theme CSS out of the design */
   var NOT = ':not(:where(.ss-root,.ss-root *))';

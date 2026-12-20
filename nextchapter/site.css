@@ -829,6 +829,44 @@ body.menu-open .zp-root{overflow:hidden}
 /* Photo lightbox ground: the brand dark (gunmetal on luxury), not black (base.css --lb-bg). */
 .zp-root{--lb-bg:rgba(var(--mf-dark-rgb),.97)}
 
+/* Events (/events/, modules/page-events.php; Services\Events): upcoming ones with an RSVP form beside them, then the
+   ones before as a heading and a photo grid. A video plays in place; a YouTube or Vimeo link is embedded. */
+.zp-root .evts { padding-block: calc(var(--pad, 96px) * .6); }
+.zp-root .evts--past { border-top: 1px solid var(--line); }
+.zp-root .evts__h { margin: 0 0 clamp(28px, 4vw, 56px); font: 400 clamp(30px, 3vw, 46px)/1.05 var(--f-heading, var(--f-display)); letter-spacing: -.015em; }
+.zp-root .evt { scroll-margin-top: calc(var(--head, 80px) + 24px); }
+.zp-root .evt + .evt { margin-top: clamp(48px, 6vw, 96px); }
+.zp-root .evt--up { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+.zp-root .evt__title { margin: 8px 0 18px; font: 400 clamp(30px, 3.2vw, 50px)/1.04 var(--f-heading, var(--f-display)); letter-spacing: -.015em; }
+.zp-root .evt--past .evt__title { font-size: clamp(24px, 2.2vw, 34px); margin: 0 0 8px; }
+.zp-root .evt__facts { margin: 0 0 22px; display: grid; gap: 12px; }
+.zp-root .evt__facts div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; }
+.zp-root .evt__facts dt { font: 500 11px/1.6 var(--f-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--mute, var(--muted)); }
+.zp-root .evt__facts dd { margin: 0; }
+.zp-root .evt__meta { margin: 0 0 12px; font: 500 12px/1.5 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--mute, var(--muted)); }
+.zp-root .evt__text { max-width: 62ch; }
+.zp-root .evt__text p { margin: 0 0 1em; }
+.zp-root .evt__lead { margin: 22px 0 0; aspect-ratio: 3 / 2; overflow: hidden; background: var(--surface); }
+.zp-root .evt__lead picture,.zp-root .evt__lead img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zp-root .evt__rsvp { position: sticky; top: calc(var(--head, 80px) + 24px); padding: clamp(24px, 3vw, 40px); background: color-mix(in srgb, var(--ink, #222) 4%, transparent); }
+.zp-root .evt__video { display: block; width: 100%; max-height: 72vh; background: #000; }
+.zp-root .evt__embed { position: relative; aspect-ratio: 16 / 9; }
+.zp-root .evt__embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.zp-root .evt__gallery { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.zp-root .evt__gallery--1 { grid-template-columns: minmax(0, 1fr); }
+.zp-root .evt__gallery--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.zp-root .evt__g { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface); }
+.zp-root .evt__gallery--1 .evt__g { aspect-ratio: 16 / 9; }
+.zp-root .evt__g picture,.zp-root .evt__g img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zp-root .evt__g--video { grid-row: span 2; aspect-ratio: auto; background: #000; display: flex; align-items: center; }
+.zp-root .evt__g--video video { max-height: none; height: 100%; object-fit: contain; }
+@media (max-width: 900px) {
+  .zp-root .evt--up { grid-template-columns: minmax(0, 1fr); }
+  .zp-root .evt__rsvp { position: static; }
+  .zp-root .evt__gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zp-root .evt__g--video { grid-column: 1 / -1; grid-row: auto; }
+}
+
 
 /* Residential 02 · Classic - warm, structured, timeless. The brokerage's brand colour (--mf-brand) + ivory + warm gray + its dark ground (--mf-dark). Bodoni headlines, Futura labels. */
 .zp-root{--bg:#f8f5ef;--paper:#fdfbf7;--surface:#f1ece3;--sand:#e6dfd2;--line:#ddd5c7;--ink:var(--mf-dark);--ink-2:var(--mf-ink-2-cl);--muted:#665f57;--blue:var(--mf-brand);--blue-2:var(--mf-brand-menu);
@@ -2938,33 +2976,3 @@ html.t-residential-03 .zp-root .sv-h { text-transform: uppercase; letter-spacing
 .zp-root{--e-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='134.54 122.17 121.38 148.14'%3E%3Cpath d='M159.32,267.4V127.04h-22.78v-2.87h117.38v35.5h-2.26c-1.78-5.34-3.69-10.02-5.74-14.06c-2.05-4.03-4.51-7.45-7.39-10.26c-2.87-2.8-6.29-4.89-10.26-6.26c-3.97-1.37-8.76-2.05-14.36-2.05h-34.06v63.41h13.34c4.51,0,8.34-0.41,11.49-1.23c3.15-0.82,5.85-2.36,8.11-4.62s4.17-5.34,5.74-9.23c1.57-3.9,3.11-8.93,4.62-15.08h2.26v63.82h-2.26c-0.96-3.97-1.95-7.8-2.98-11.49c-1.03-3.69-2.46-6.98-4.31-9.85c-1.85-2.87-4.31-5.16-7.39-6.87c-3.08-1.71-7.08-2.56-12-2.56h-16.62v74.08H159.32z M180.38,125.08v74.08c0.01,0,0,2.87,0,2.87v63.41h34.06c5.61,0,10.39-0.69,14.36-2.05c3.97-1.37,7.39-3.46,10.26-6.26c2.87-2.81,5.34-6.23,7.39-10.26c2.05-4.04,3.97-8.72,5.74-14.06h2.26v35.5H137.09v-2.87h22.78V125.08H180.38z'/%3E%3C/svg%3E");--e-pad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='134.54 122.17 121.38 148.14'%3E%3Cpath d='M159.32,267.4V127.04h-22.78v-2.87h117.38v35.5h-2.26c-1.78-5.34-3.69-10.02-5.74-14.06c-2.05-4.03-4.51-7.45-7.39-10.26c-2.87-2.8-6.29-4.89-10.26-6.26c-3.97-1.37-8.76-2.05-14.36-2.05h-34.06v63.41h13.34c4.51,0,8.34-0.41,11.49-1.23c3.15-0.82,5.85-2.36,8.11-4.62s4.17-5.34,5.74-9.23c1.57-3.9,3.11-8.93,4.62-15.08h2.26v63.82h-2.26c-0.96-3.97-1.95-7.8-2.98-11.49c-1.03-3.69-2.46-6.98-4.31-9.85c-1.85-2.87-4.31-5.16-7.39-6.87c-3.08-1.71-7.08-2.56-12-2.56h-16.62v74.08H159.32z M180.38,125.08v74.08c0.01,0,0,2.87,0,2.87v63.41h34.06c5.61,0,10.39-0.69,14.36-2.05c3.97-1.37,7.39-3.46,10.26-6.26c2.87-2.81,5.34-6.23,7.39-10.26c2.05-4.04,3.97-8.72,5.74-14.06h2.26v35.5H137.09v-2.87h22.78V125.08H180.38z'/%3E%3C/svg%3E");--e-pad-far:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='48.5 36.13 293.46 320.22'%3E%3Cpath d='M159.32,267.4V127.04h-22.78v-2.87h117.38v35.5h-2.26c-1.78-5.34-3.69-10.02-5.74-14.06c-2.05-4.03-4.51-7.45-7.39-10.26c-2.87-2.8-6.29-4.89-10.26-6.26c-3.97-1.37-8.76-2.05-14.36-2.05h-34.06v63.41h13.34c4.51,0,8.34-0.41,11.49-1.23c3.15-0.82,5.85-2.36,8.11-4.62s4.17-5.34,5.74-9.23c1.57-3.9,3.11-8.93,4.62-15.08h2.26v63.82h-2.26c-0.96-3.97-1.95-7.8-2.98-11.49c-1.03-3.69-2.46-6.98-4.31-9.85c-1.85-2.87-4.31-5.16-7.39-6.87c-3.08-1.71-7.08-2.56-12-2.56h-16.62v74.08H159.32z M180.38,125.08v74.08c0.01,0,0,2.87,0,2.87v63.41h34.06c5.61,0,10.39-0.69,14.36-2.05c3.97-1.37,7.39-3.46,10.26-6.26c2.87-2.81,5.34-6.23,7.39-10.26c2.05-4.04,3.97-8.72,5.74-14.06h2.26v35.5H137.09v-2.87h22.78V125.08H180.38z'/%3E%3C/svg%3E");--epat:var(--e-pad-far) 0 0/60px auto;--e-pad-wide:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -14 416 424'%3E%3Cpath d='M159.32,267.4V127.04h-22.78v-2.87h117.38v35.5h-2.26c-1.78-5.34-3.69-10.02-5.74-14.06c-2.05-4.03-4.51-7.45-7.39-10.26c-2.87-2.8-6.29-4.89-10.26-6.26c-3.97-1.37-8.76-2.05-14.36-2.05h-34.06v63.41h13.34c4.51,0,8.34-0.41,11.49-1.23c3.15-0.82,5.85-2.36,8.11-4.62s4.17-5.34,5.74-9.23c1.57-3.9,3.11-8.93,4.62-15.08h2.26v63.82h-2.26c-0.96-3.97-1.95-7.8-2.98-11.49c-1.03-3.69-2.46-6.98-4.31-9.85c-1.85-2.87-4.31-5.16-7.39-6.87c-3.08-1.71-7.08-2.56-12-2.56h-16.62v74.08H159.32z'/%3E%3Cpath d='M180.38,125.08v74.08c0.01,0,0,2.87,0,2.87v63.41h34.06c5.61,0,10.39-0.69,14.36-2.05c3.97-1.37,7.39-3.46,10.26-6.26c2.87-2.81,5.34-6.23,7.39-10.26c2.05-4.04,3.97-8.72,5.74-14.06h2.26v35.5H137.09v-2.87h22.78V125.08H180.38z'/%3E%3Cpath d='M87.38,187.34c3.49-40.31,20.17-69.58,49.58-86.98c28.78-17.03,58.65-16.06,64.39-15.69c42.03,1.63,72.8,19.46,91.45,52.97c12.69,22.81,15.14,45.53,15.49,49.7h3.9c-0.27-3.67-2.45-27.17-15.92-51.46c-13.3-23.97-40.53-52.99-94.71-55.09c-17.06-1.1-43.52,2.58-66.57,16.22c-30.64,18.13-47.97,48.51-51.51,90.31l0.28,0.02H87.38z'/%3E%3Cpath d='M308.61,205.44c-0.67,6.21-3.82,28.48-16.02,50.83c-19.07,34.93-50.05,53.46-92.13,55.1c-28.75,1.85-105-13.58-113.07-105.92h-3.9c7.78,91.01,79.7,109.95,112.39,109.95c1.71,0,3.3-0.05,4.78-0.15c54.24-2.11,81.82-32.29,95.41-57.24c12.89-23.67,15.88-46.61,16.46-52.57H308.61z'/%3E%3C/svg%3E")}
 .zp-root{--mf-brand:#17457a;--mf-dark:#22272e;--mf-brand-lift:#2c6aac;--mf-brand-lift-2:#2d67a5;--mf-brand-mid:#1f548f;--mf-brand-deep:#123a68;--mf-brand-grad:#1d5391;--mf-brand-menu:#0f3159;--mf-brand-dark:#0f2d4f;--mf-brand-scrim:#12325a;--mf-brand-veil:#0e223c;--mf-brand-abyss:#0c2a4d;--mf-brand-shadow:#081a30;--mf-brand-line:#5a7ba1;--mf-brand-t1:#7b9cc4;--mf-brand-t1b:#6d8fb7;--mf-brand-t2:#c3cedb;--mf-brand-t3:#8fb0d6;--mf-brand-t4:#b9cde6;--mf-brand-t5:#d7e2ee;--mf-brand-on:#c9d3de;--mf-brand-soft:#d6dfea;--mf-brand-pale:#e4edf6;--mf-brand-wash:#d6e4f1;--mf-brand-wash-2:#c6d9ea;--mf-brand-road:#8a929b;--mf-brand-gray:#9aa1ab;--mf-dark-deep:#1c2026;--mf-dark-1:#2a3038;--mf-dark-1b:#2b3038;--mf-dark-2:#343b45;--mf-dark-char:#3b4048;--mf-dark-line:#3b414a;--mf-dark-line-2:#4d535c;--mf-dark-ph:#2d333b;--mf-dark-ph-2:#2c323a;--mf-chart-3:#8e9096;--mf-chart-4:#5b6069;--mf-map-1:#9aa0a8;--mf-map-2:#6f757d;--mf-mute-card:#5b5f66;--mf-mute-form:#5a5e65;--mf-ink-2:#474c54;--mf-ink-2-egg:#40454d;--mf-ink-2-ed:#434951;--mf-ink-2-cl:#3d434b;--mf-ink-2-pr:#4e5154;--mf-ink-2-lx:#4b4f56;--mf-mute:#686c73;--mf-mute-egg:#565a61;--mf-mute-ed:#5b616a;--mf-mute-pr:#62656c;--mf-onmute:#b4b6bb;--mf-onmute-q:#c3c4c5;--mf-onmute-inq:#c9cbcf;--mf-dark-rgb:34,39,46;--mf-dark-deep-rgb:28,32,38;--mf-brand-rgb:23,69,122;--mf-brand-deep-rgb:18,58,104;--mf-brand-menu-rgb:15,49,89;--mf-brand-scrim-rgb:18,50,90;--mf-brand-veil-rgb:14,34,60;--mf-brand-shadow-rgb:8,26,48;--mf-chev-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322272e' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--mf-chev-brand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317457a' stroke-width='1.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .zp-root{--mf-bar:2.4181;--mf-bal:1.0516}
-/* ==========================================================================
-   Client words, one at a time (mf_testimonials in templates/agent/modules/_lib.php; slider in _shared/agent.js
-   [data-tslider]). Zach, 2026-10-23: one testimonial, a slider with buttons, and a way to read them all. Reads each
-   design's tokens with fallbacks; a design overrides through the class it passes (.ts.<its class>).
-   ========================================================================== */
-.zp-root .ts { padding: clamp(72px, 9vw, 140px) 0; text-align: center; }
-.zp-root .ts__in { max-width: var(--max, 1280px); margin: 0 auto; padding: 0 var(--gut, 24px); }
-.zp-root .ts__eyebrow { margin: 0 0 clamp(28px, 3vw, 44px); font: 400 11px/1.4 var(--f-sans); letter-spacing: .24em; text-transform: uppercase; color: var(--muted, var(--ink-2, currentColor)); opacity: .85; }
-.zp-root .ts__slider { position: relative; max-width: 1040px; margin: 0 auto; }
-.zp-root .ts__track { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.zp-root .ts__track::-webkit-scrollbar { display: none; }
-.zp-root .ts__track:focus-visible { outline: 1px solid currentColor; outline-offset: 10px; }
-.zp-root .ts__slide { scroll-snap-align: center; display: grid; place-items: center; padding: 0 clamp(8px, 4vw, 64px); }
-.zp-root .ts__q { margin: 0; max-width: 940px; }
-.zp-root .ts__mark { display: block; margin: 0 auto 8px; font: 400 clamp(72px, 8vw, 120px)/.55 var(--f-heading, var(--f-display)); font-variation-settings: var(--fvs-display); color: var(--accent, currentColor); opacity: .9; }
-.zp-root .ts__q blockquote { margin: 0; }
-.zp-root .ts__q p { margin: 0 0 clamp(20px, 2.4vw, 32px); font: italic 300 clamp(26px, 3vw, 48px)/1.26 var(--f-heading, var(--f-display)); font-variation-settings: var(--fvs-display); letter-spacing: -.01em; color: var(--ink, inherit); text-wrap: balance; }
-.zp-root .ts__q--long p { font-size: clamp(21px, 2vw, 30px); line-height: 1.42; }
-.zp-root .ts__q figcaption { font: 400 11px/1.5 var(--f-sans); letter-spacing: .22em; text-transform: uppercase; color: var(--muted, var(--ink-2, currentColor)); }
-.zp-root .ts__nav { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.6vw, 32px); margin-top: clamp(32px, 4vw, 52px); }
-.zp-root .ts__btn { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid var(--line, rgba(0, 0, 0, .18)); border-radius: 50%; background: transparent; color: var(--ink, inherit); cursor: pointer; transition: background .3s, border-color .3s, color .3s; }
-.zp-root .ts__btn:hover { background: var(--ink, currentColor); border-color: var(--ink, currentColor); color: var(--bg, var(--paper, #fff)); }
-.zp-root .ts__btn:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 3px; }
-.zp-root .ts__btn .i,.zp-root .ts__btn svg { width: 18px; height: 18px; }
-.zp-root .ts__count { margin: 0; min-width: 7ch; font: 400 13px/1 var(--f-sans); letter-spacing: .2em; color: var(--muted, var(--ink-2, currentColor)); font-variant-numeric: tabular-nums; }
-.zp-root .ts__count b { font-weight: 400; color: var(--ink, inherit); }
-.zp-root .ts__all { margin: clamp(28px, 3.4vw, 44px) 0 0; }
-.zp-root .ts__all a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 400 12px/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink, inherit); text-decoration: none; border-bottom: 1px solid var(--accent, currentColor); padding-bottom: 2px; }
-.zp-root .ts__all a .i,.zp-root .ts__all a svg { width: 16px; height: 16px; }
-@media (prefers-reduced-motion: reduce) { .zp-root .ts__track { scroll-behavior: auto; } }
