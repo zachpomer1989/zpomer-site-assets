@@ -10,7 +10,9 @@ html.zp-menu-open,html.zp-menu-open body{overflow:hidden!important}
 .zp-root.zp-head-only{position:relative;z-index:1000}
 .zp-root.zp-head-only .hzh{position:sticky!important;top:0}
 .zp-root.zp-fixed{position:fixed!important;top:0;left:0;right:0;z-index:1000}
-body.zp-mapsearch .page-wrapper{padding-top:var(--zp-head,84px)!important}
+body.zp-mapsearch #listings-map{top:var(--zp-head,84px)!important;height:calc(100vh - var(--zp-head,84px))!important;height:calc(100dvh - var(--zp-head,84px))!important}
+body.zp-mapsearch #listings-map .fullwidth-wrapper,body.zp-mapsearch #listings-map .fullwidth-wrapper>.row,body.zp-mapsearch #map-col,body.zp-mapsearch #scrolling-column{height:100%!important}
+body.zp-mapsearch #map{height:100%!important;margin-top:0!important}
 body.zp-page,body.zp-chrome:not(.zp-mapsearch){overflow:visible!important;overflow-x:clip!important;height:auto!important}
 body.zp-page .page-wrapper,body.zp-chrome:not(.zp-mapsearch) .page-wrapper{overflow:visible!important;overflow-x:clip!important}
 html.zp-noscroll,html.zp-noscroll body{overflow:hidden!important}
