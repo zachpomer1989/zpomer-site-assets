@@ -30,3 +30,8 @@ html.zp-noscroll,html.zp-noscroll body{overflow:hidden!important}
 /* BoldTrail's footer stays for the MLS disclaimer and its legal links */
 body.zp-page #footer .footer-top-left,body.zp-chrome #footer .footer-top-left{display:none!important}
 body.zp-page #footer .footer-top-right,body.zp-chrome #footer .footer-top-right{width:100%!important;max-width:none!important;flex:1 1 100%!important;float:none!important}
+/* BoldTrail's own pages (shared/bt-pages.*) in Horizon's colours and type */
+body.btp{--btp-accent:var(--mf-brand,#17457a);--btp-alt:#f7f7f7;--btp-ink:#22272e;--btp-muted:#6b6f75;--btp-line:#dedcd6;
+  --btp-head:"bodoni-moda","Bodoni Moda",Georgia,serif;--btp-head-case:uppercase;--btp-sans:"futura-pt","Jost",system-ui,sans-serif}
+.zp-spacer{height:var(--zp-head,88px)}
+.zp-root.btp-band .ph2__in .btp-find{border-color:rgba(255,255,255,.7)}

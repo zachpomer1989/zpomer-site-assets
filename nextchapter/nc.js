@@ -18,6 +18,10 @@
   var SEARCH = '/index.php?rtype=map&showagency=1';
   var GRID = '/index.php?rtype=grid&showagency=1';  // advanced=1 would drop showagency
   var TEAM = 'Next Chapter Real Estate';
+  var NAMES = 'Shannon Brandon and Leila Drewes';     // how the team is named everywhere (Zach, 2026-12-20)
+  var BT_NAMES = [/Shannon Brandon\s*&(amp;)?\s*Leila Torres Drewes/g, /Leila Torres Drewes/g]; // BoldTrail's account name for the team
+  var PHONE = '818.588.0823';
+  var TEAM_PHOTO = '';                                  // the team's shared photo (IQ), shown on property pages
 
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('nc-iq:' + k) || 'null'); localStorage.setItem('nc-iq:' + k, JSON.stringify(v)); } catch (e) { return null; } }
   function $(s, c) { return (c || document).querySelector(s); }
@@ -55,7 +59,7 @@
   // hide the page only while we are about to replace it
   if (IQ_PATH) html.classList.add('zp-loading');
   var FAILSAFE = setTimeout(function () { html.classList.add('zp-failsafe'); }, 6000);
-  function done() { clearTimeout(FAILSAFE); html.classList.remove('zp-loading'); }
+  function done() { clearTimeout(FAILSAFE); html.classList.remove('zp-loading'); html.classList.add('nc-ready'); }
 
   /* ------------------------------------------------------------ assets */
   function loadCSS(href) {
@@ -68,7 +72,7 @@
     if (!scripts[src]) scripts[src] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
     return scripts[src];
   }
-  var cssReady = Promise.all([loadCSS(CDN + '/nc.css'), loadCSS(CDN + '/site.css')]);
+  var cssReady = Promise.all([loadCSS(CDN + '/nc.css'), loadCSS(CDN + '/site.css'), loadCSS(ROOT_CDN + '/shared/bt-pages.css')]);
   loadCSS('https://use.typekit.net/nbp2ypd.css');
   loadCSS('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&display=swap');
 
@@ -288,23 +292,35 @@
     var fresh = !kept || Date.now() - kept.t > 10 * 60 * 1000;
     var shellP = kept && kept.html ? Promise.resolve(kept.html) : iqPage('/').then(function (x) { return x && x.shell; });
     if (fresh && kept) setTimeout(function () { iqPage('/'); }, 2500);
-    return shellP.then(function (shell) {
+    return Promise.all([shellP, loadJS(ROOT_CDN + '/shared/bt-pages.js').catch(function () {})]).then(function (x) {
+      var shell = x[0];
       if (!shell) return;
       siteClasses();
       document.body.classList.add('zp-chrome');
       var parts = shell.split('<!--MAIN-->');
       var wrap = $('.page-wrapper') || document.body;
-      var head = makeRoot('zp-head-only');
+      var head = makeRoot('zp-head-only zp-fixed');
       head.innerHTML = parts[0];
       wrap.insertBefore(head, wrap.firstChild);
-      var mapPage = /rtype=map/.test(qs) || document.getElementById('listings-map');
-      if (mapPage) {
-        document.body.classList.add('zp-mapsearch');
-        head.classList.add('zp-fixed');
-        var fit = function () { html.style.setProperty('--zp-head', head.offsetHeight + 'px'); };
-        fit(); setTimeout(fit, 1500); window.addEventListener('resize', fit);
-        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300);
-      } else {
+      var fit = function () { html.style.setProperty('--zp-head', head.offsetHeight + 'px'); };
+      fit(); setTimeout(fit, 1500); window.addEventListener('resize', fit);
+      fixNames();
+      var kind = '';
+      try {
+        if (window.BTPages) kind = window.BTPages.enhance({
+          block: function (cls, inner) { var el = makeRoot(cls); el.innerHTML = inner; return el; },
+          card: card, gridClass: 'hzgrid',
+          pageHead: function (eye, title, sub) {
+            return '<section class="pagehead ph2"><div class="wrap ph2__in"><p class="eyebrow">' + eye + '</p><h1 class="pagehead__title">' + title + '</h1>' +
+              (sub ? '<p class="pagehead__sub">' + sub + '</p>' : '') + '<div class="btp-band__slot"></div></div></section>';
+          },
+          phone: PHONE, agentLabel: 'Your agents', agentName: NAMES, agentPhoto: TEAM_PHOTO
+        });
+      } catch (e) { console.warn('[nc] pages', e); }
+      if (kind === 'mapsearch') setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300);
+      else {
+        // pages without a page head of their own start under the fixed header
+        if (kind !== 'results' && kind !== 'login' && kind !== 'detail') { var sp = document.createElement('div'); sp.className = 'zp-spacer'; head.parentNode.insertBefore(sp, head.nextSibling); }
         var foot = makeRoot('zp-foot-only');
         foot.innerHTML = parts[1];
         var f = $('#footer');
@@ -315,6 +331,13 @@
       wire();
       return runScripts();
     });
+  }
+  // BoldTrail's account name for the team ("Shannon Brandon & Leila Torres Drewes") as the team is really named
+  function fixNames() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, hits = [];
+    while ((n = w.nextNode())) if (/Torres Drewes/.test(n.nodeValue)) hits.push(n);
+    hits.forEach(function (t) { t.nodeValue = t.nodeValue.replace(BT_NAMES[0], NAMES).replace(BT_NAMES[1], 'Leila Drewes'); });
+    if (/Torres Drewes/.test(document.title)) document.title = document.title.replace(BT_NAMES[0], NAMES).replace(BT_NAMES[1], 'Leila Drewes');
   }
 
   /* ------------------------------------------------------------ live Equity Union listings from BoldTrail's IDX */

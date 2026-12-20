@@ -1847,13 +1847,13 @@ html.js .zp-root .colchart li:not(.is-in) .colchart__bar{transform:scaleY(0)}
    is gunmetal (no second blue), the shared client-story slider, the selling plan as the design's identity. */
 
 /* ---------- tokens (html[class] outranks the renderer's :root palette, so Classic's deep "menu" blue becomes the brand blue) */
-.zp-root html[class]{--bg:#fff;--paper:#fff;--surface:#f7f7f7;--sand:#efefef;--line:rgba(var(--mf-brand-rgb),.14);--line-2:rgba(var(--mf-brand-rgb),.28);
+.zp-root{--bg:#fff;--paper:#fff;--surface:#f7f7f7;--sand:#efefef;--line:rgba(var(--mf-brand-rgb),.14);--line-2:rgba(var(--mf-brand-rgb),.28);
   --ink:var(--mf-dark);--ink-2:#4e5154;--muted:#5d6166;--blue:var(--mf-brand);--blue-2:var(--mf-brand);--hover:var(--mf-dark);
   --inv-bg:var(--mf-brand);--inv-ink:#fff;--inv-muted:rgba(255,255,255,.8);--inv-line:rgba(255,255,255,.22);
   --menu-bg:var(--mf-brand);--menu-ink:#fff;--menu-accent:#fff;--focus:var(--mf-brand);--title-track:.005em;--radius:0;--pad:clamp(72px,9vw,144px);--max:1320px;
   --hz-ease:cubic-bezier(.65,0,.35,1);--hz-out:cubic-bezier(.22,1,.36,1);--hz-shadow:0 24px 60px -24px rgba(var(--mf-brand-rgb),.35);
   --mf-brand-menu-rgb:var(--mf-brand-rgb);--mf-brand-menu:var(--mf-brand);--hdr:88px}
-@media (max-width:1080px){.zp-root html[class]{--hdr:72px}}
+@media (max-width:1080px){.zp-root{--hdr:72px}}
 .zp-root{background:#fff;color:#4e5154;font-size:17px;line-height:1.7}
 .zp-root ::selection{background:var(--blue);color:#fff}
 .zp-root :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
